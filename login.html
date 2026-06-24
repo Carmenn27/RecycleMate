@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            /* ============================================
+               INSERT YOUR BACKGROUND IMAGE URL BELOW
+               Replace the URL with your own image
+               ============================================ */
+            background-image: url('../images/dashboard.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Dark overlay for better readability */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            /* Dark overlay - adjust opacity as needed */
+            z-index: 0;
+        }
+
+        .modal-active {
+            display: flex !important;
+        }
+
+        /* Ensure content is above overlay */
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Card styling with glass effect */
+        .login-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Modal styling */
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        /* ============================================
+           OPTIONAL: Add a subtle gradient overlay
+           Uncomment below if you want gradient + image
+           ============================================ */
+        /*
+        body::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(5, 122, 85, 0.3) 0%, rgba(16, 185, 129, 0.1) 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+        */
+
+        /* Input field styling */
+        .input-field {
+            transition: all 0.3s ease;
+            background: rgba(249, 250, 251, 0.9);
+            border: 2px solid transparent;
+        }
+
+        .input-field:focus {
+            background: white;
+            border-color: #057A55;
+            box-shadow: 0 0 0 4px rgba(5, 122, 85, 0.1);
+        }
+
+        /* Login button with gradient */
+        .login-btn {
+            background: #057A55;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            background: #046c4e;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px -8px rgba(5, 122, 85, 0.4);
+        }
+
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="flex flex-col items-center justify-center min-h-screen p-4 content-wrapper w-full">
+        <div class="login-card p-8 rounded-3xl shadow-2xl w-full max-w-md">
+
+            <div class="text-center mb-10">
+                <div class="inline-flex items-center justify-center w-12 h-12 bg-[#057A55] rounded-xl mb-4 shadow-lg shadow-green-200">
+                    <i data-lucide="leaf" class="text-white w-6 h-6"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800">RecycleMate</h1>
+                <p class="text-gray-500 text-sm">Sign in to your sustainable journey</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="mb-5">
+                    <label
+                        class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-2 px-1">Email</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-400">
+                            <i data-lucide="mail" class="w-5 h-5"></i>
+                        </span>
+                        <input type="email" id="emailInput" required placeholder="nature.lover@example.com"
+                            class="input-field w-full pl-12 pr-4 py-3 bg-gray-50/90 border-2 border-transparent rounded-xl focus:bg-white focus:border-[#057A55] focus:outline-none transition-all text-gray-700">
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label
+                        class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-2 px-1">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-400">
+                            <i data-lucide="lock" class="w-5 h-5"></i>
+                        </span>
+                        <input type="password" id="passwordInput" required placeholder="••••••••"
+                            class="input-field w-full pl-12 pr-12 py-3 bg-gray-50/90 border-2 border-transparent rounded-xl focus:bg-white focus:border-[#057A55] focus:outline-none transition-all text-gray-700">
+                        <span
+                            class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 cursor-pointer hover:text-gray-600 transition-colors"
+                            id="togglePassword">
+                            <i data-lucide="eye" class="w-5 h-5"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between mb-8 text-sm">
+                    <label class="flex items-center text-gray-500 cursor-pointer select-none hover:text-gray-700 transition-colors">
+                        <input type="checkbox" class="rounded border-gray-300 text-[#057A55] focus:ring-[#057A55] mr-2">
+                        Remember me
+                    </label>
+                    <button type="button" id="forgotBtn"
+                        class="text-[#057A55] font-semibold hover:underline transition-colors">Forgot?</button>
+                </div>
+
+                <button type="submit" id="loginBtn"
+                    class="login-btn w-full text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 transform transition-all shadow-lg shadow-green-200/50">
+                    <span>Sign In</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </form>
+
+            <p class="text-center mt-8 text-sm text-gray-500">
+                New to RecycleMate? <a href="register.html" class="text-[#057A55] font-bold hover:underline transition-colors">Join the
+                    movement</a>
+            </p>
+        </div>
+
+        <!-- Optional footer text -->
+        <div class="mt-6 text-center text-white/70 text-xs font-medium">
+            🌱 Every small act counts. Together we make a difference.
+        </div>
+    </div>
+
+    <!-- OTP Modal -->
+    <div id="otpModal" class="fixed inset-0 modal-overlay hidden items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-8 shadow-2xl relative">
+            <button id="closeModal" class="absolute top-6 right-6 text-gray-400 hover:text-gray-600 transition-colors">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-12 h-12 bg-green-100 rounded-full mb-3">
+                    <i data-lucide="shield" class="w-6 h-6 text-[#057A55]"></i>
+                </div>
+                <h2 class="text-xl font-bold text-gray-800">Forgot Password?</h2>
+                <p class="text-sm text-gray-500 mt-1">Enter your phone number to receive OTP</p>
+            </div>
+            <input type="tel" id="phoneInput" placeholder="+60123456789"
+                class="w-full px-4 py-3 bg-gray-50 border-2 border-transparent rounded-xl focus:border-[#057A55] focus:bg-white outline-none transition-all mb-4">
+            <button
+                class="w-full bg-[#057A55] text-white font-bold py-3 rounded-xl hover:bg-[#046c4e] transition-all shadow-lg shadow-green-200/50">
+                Send OTP
+            </button>
+            <p class="text-center text-xs text-gray-400 mt-4">We'll send a verification code to your phone</p>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const loginForm = document.getElementById('loginForm');
+        const emailInput = document.getElementById('emailInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const toggleBtn = document.getElementById('togglePassword');
+        const loginBtn = document.getElementById('loginBtn');
+
+        // Toggle Password Visibility
+        toggleBtn.onclick = () => {
+            const isPass = passwordInput.type === 'password';
+            passwordInput.type = isPass ? 'text' : 'password';
+            toggleBtn.innerHTML = isPass ? '<i data-lucide="eye-off" class="w-5 h-5"></i>' : '<i data-lucide="eye" class="w-5 h-5"></i>';
+            lucide.createIcons();
+        };
+
+        // Helper function to get redirect URL based on role
+        function getRedirectUrl(role) {
+            const roleLower = role?.toLowerCase() || '';
+
+            if (roleLower === 'admin') {
+                return 'admin_analytic.html';
+            } else if (roleLower === 'collector') {
+                return 'collector_pickup.html';
+            } else {
+                return 'dashboard.html';
+            }
+        }
+
+        // Login Submission with Token Storage
+        loginForm.onsubmit = async (e) => {
+            e.preventDefault();
+
+            // Show loading state
+            const originalBtnText = loginBtn.innerHTML;
+            loginBtn.innerHTML = '<i data-lucide="loader-circle" class="w-5 h-5 animate-spin"></i> Signing in...';
+            loginBtn.disabled = true;
+            lucide.createIcons();
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: emailInput.value.trim(),
+                        password: passwordInput.value
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || "Invalid credentials");
+                }
+
+                // In login.html, when login is successful
+                if (result.success) {
+                    // Use the new saveLoginData function instead of direct localStorage
+                    if (typeof saveLoginData === 'function') {
+                        saveLoginData(result.token, result.user);
+                    } else {
+                        // Fallback
+                        localStorage.setItem("token", result.token);
+                        localStorage.setItem("loggedInUser", JSON.stringify(result.user));
+                        localStorage.setItem("userRole", result.user.role);
+                    }
+
+                    alert(`Welcome back, ${result.user.name}!`);
+
+                    const redirectUrl = getRedirectUrl(result.user.role);
+                    window.location.href = redirectUrl;
+                }
+
+            } catch (error) {
+                console.error("Login Error:", error);
+                alert(error.message === "Failed to fetch"
+                    ? "Cannot connect to server. Please ensure Node.js server is running."
+                    : error.message);
+
+                // Reset button
+                loginBtn.innerHTML = originalBtnText;
+                loginBtn.disabled = false;
+                lucide.createIcons();
+            }
+        };
+
+        // Check if user is already logged in (auto-redirect)
+        function checkExistingSession() {
+            const token = localStorage.getItem("token");
+            const user = localStorage.getItem("loggedInUser");
+
+            if (token && user) {
+                try {
+                    const userData = JSON.parse(user);
+                    const redirectUrl = getRedirectUrl(userData.role);
+                    window.location.href = redirectUrl;
+                } catch (e) {
+                    console.error("Invalid session data");
+                }
+            }
+        }
+
+        checkExistingSession();
+
+        // Modal Logic
+        const otpModal = document.getElementById('otpModal');
+        document.getElementById('forgotBtn').onclick = () => otpModal.classList.add('modal-active');
+        document.getElementById('closeModal').onclick = () => otpModal.classList.remove('modal-active');
+
+        // Close modal on outside click
+        otpModal.onclick = (e) => {
+            if (e.target === otpModal) {
+                otpModal.classList.remove('modal-active');
+            }
+        };
+    </script>
+</body>
+
+</html>

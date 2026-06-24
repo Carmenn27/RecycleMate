@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | Admin Settings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #A7F3D0 0%, #F8FAFC 50%, #A7F3D0 100%);
+            min-height: 100vh;
+        }
+
+        .nav-item {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            background: #EBF5F1;
+            color: #057A55;
+            font-weight: 600;
+        }
+
+        .nav-item:not(.active):hover {
+            background: #F9FAFB;
+            color: #1F2937;
+        }
+
+        .btn-clickable {
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-clickable:active {
+            transform: scale(0.97);
+        }
+
+        .toast-notify {
+            animation: slideInRight 0.3s ease forwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .setting-card {
+            transition: all 0.2s ease;
+        }
+
+        .setting-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.12);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex">
+
+    <!-- SIDEBAR - Admin Portal -->
+    <aside
+        class="w-64 bg-white/95 backdrop-blur-sm border-r border-gray-100 flex flex-col p-6 hidden md:flex fixed h-full shadow-sm z-10">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-[#057A55] rounded-lg flex items-center justify-center shadow-md">
+                <i data-lucide="leaf" class="text-white w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-800 leading-none">RecycleMate</h1>
+                <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Admin Portal</span>
+            </div>
+        </div>
+
+        <nav class="space-y-1 flex-1">
+            <a href="admin_analytic.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i> Analytics
+            </a>
+            <a href="admin_usermngt.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="users" class="w-5 h-5"></i> User Management
+            </a>
+            <a href="admin_logistic.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="map-pin" class="w-5 h-5"></i> Logistics
+            </a>
+            <a href="admin_activitylog.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="clock" class="w-5 h-5"></i> Activity Logs
+            </a>
+            <a href="admin_reward.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="gift" class="w-5 h-5"></i> Rewards
+            </a>
+            <a href="admin_setting.html"
+                class="nav-item active flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium bg-[#EBF5F1] text-[#057A55]">
+                <i data-lucide="settings" class="w-5 h-5"></i> Settings
+            </a>
+        </nav>
+
+        <div class="px-2 mb-6 pb-4 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                    <span id="sidebarUserInitial">A</span>
+                </div>
+                <div class="min-w-0">
+                    <p id="sidebarUserName" class="font-bold text-gray-800 text-sm truncate">Loading...</p>
+                    <p id="sidebarUserRole" class="text-[9px] text-gray-400">Admin</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto space-y-4">
+            <button onclick="handleLogout()"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-red-500 transition w-full text-left font-medium rounded-xl hover:bg-red-50">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 md:ml-64 p-4 md:p-8 min-w-0">
+        <div class="mb-8">
+            <p class="text-[#057A55] font-bold text-xs uppercase tracking-widest mb-1">Admin Account</p>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Account <span
+                    class="text-[#057A55]">Settings</span></h2>
+            <p class="text-gray-500 text-sm mt-2 max-w-2xl">Manage your admin profile and system
+                information.</p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+            <div class="setting-card bg-white/90 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-green-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-[#057A55]"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Access Level</p>
+                        <h3 class="text-xl font-bold text-gray-800">Admin</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="setting-card bg-white/90 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="mail" class="w-5 h-5 text-blue-600"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs text-gray-400 font-medium">Email</p>
+                        <h3 class="text-xl font-bold text-gray-800 truncate" id="summaryEmail">-</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="setting-card bg-white/90 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-amber-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="circle-check" class="w-5 h-5 text-amber-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Account Status</p>
+                        <h3 class="text-xl font-bold text-gray-800" id="summaryStatus">Active</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-8 max-w-5xl">
+            <!-- Admin Profile -->
+            <section class="bg-white/90 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-gray-100 flex items-center justify-between">
+                    <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                        <i data-lucide="user-cog" class="w-5 h-5 text-[#057A55]"></i> Admin Profile
+                    </h3>
+                    <span class="text-xs bg-green-50 text-[#057A55] px-3 py-1 rounded-full font-bold">Editable</span>
+                </div>
+                <form id="profileForm" class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Full Name</label>
+                            <input type="text" id="adminName" placeholder="Admin name"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Email Address</label>
+                            <input type="email" id="adminEmail" placeholder="admin@example.com"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Phone Number</label>
+                            <input type="tel" id="adminPhone" placeholder="+60 12 345 6789"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Role</label>
+                            <input type="text" value="Admin" disabled
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-gray-400 outline-none text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-sm font-semibold text-gray-700">Address</label>
+                            <textarea id="adminAddress" rows="2" placeholder="Street address"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">State</label>
+                            <input type="text" id="adminState" placeholder="e.g., Negeri Sembilan"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">City</label>
+                            <input type="text" id="adminCity" placeholder="e.g., Seremban"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Area</label>
+                            <input type="text" id="adminArea" placeholder="e.g., Seremban 2"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end mt-5">
+                        <button type="submit"
+                            class="px-5 py-2.5 bg-[#057A55] text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-md hover:bg-[#046c4e] transition btn-clickable">
+                            <i data-lucide="save" class="w-4 h-4"></i> Save Profile
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- System Information -->
+            <section class="bg-white/90 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-10">
+                <div class="p-5 border-b border-gray-100">
+                    <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                        <i data-lucide="info" class="w-5 h-5 text-[#057A55]"></i> System Information
+                    </h3>
+                </div>
+                <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div class="bg-gray-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-gray-400 font-medium">System Name</span>
+                        <span class="font-bold text-gray-700">RecycleMate</span>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-gray-400 font-medium">Version</span>
+                        <span class="font-bold text-gray-700">1.0</span>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-gray-400 font-medium">Portal</span>
+                        <span class="font-bold text-gray-700">Admin</span>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-gray-400 font-medium">Last Updated</span>
+                        <span class="font-bold text-gray-700" id="lastUpdatedText">-</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const ADMIN_SETTINGS_KEY = 'recycleMateAdminSettings';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof requireAuth === 'function' && !requireAuth()) return;
+
+            if (typeof setupSessionMonitor === 'function') {
+                setupSessionMonitor();
+            }
+
+            if (typeof requireRole === 'function' && !requireRole(['admin'])) return;
+
+            if (typeof displayUserInfo === 'function') {
+                displayUserInfo();
+            } else {
+                displayAdminInfoFallback();
+            }
+
+            initSettingsPage();
+        });
+
+        function getLoggedUserSafe() {
+            try {
+                if (typeof getLoggedInUser === 'function') return getLoggedInUser() || {};
+                return JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function displayAdminInfoFallback() {
+            const user = getLoggedUserSafe();
+            const name = user.name || user.full_name || 'Admin';
+            const role = user.role || 'Admin';
+
+            document.getElementById('sidebarUserName').textContent = name;
+            document.getElementById('sidebarUserRole').textContent = role;
+            document.getElementById('sidebarUserInitial').textContent = makeInitial(name);
+        }
+
+        function makeInitial(name) {
+            return String(name || 'A').charAt(0).toUpperCase() || 'A';
+        }
+
+        function initSettingsPage() {
+            lucide.createIcons();
+            loadSettings();
+            setupFormEvents();
+        }
+
+        function getSavedSettings() {
+            try {
+                return JSON.parse(localStorage.getItem(ADMIN_SETTINGS_KEY) || '{}');
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function saveSettings(settings) {
+            localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify(settings));
+        }
+
+        function loadSettings() {
+            const user = getLoggedUserSafe();
+            const settings = getSavedSettings();
+
+            const name = settings.name || user.full_name || user.name || 'Admin';
+            const email = settings.email || user.email || 'admin@recyclemate.com';
+            const phone = settings.phone || user.phone_no || user.phone || '+60 12 345 6789';
+            const address = settings.address || user.address || '';
+            const state = settings.state || user.state || '';
+            const city = settings.city || user.city || '';
+            const area = settings.area || user.area || '';
+            const status = user.status || settings.status || 'Active';
+
+            document.getElementById('adminName').value = name;
+            document.getElementById('adminEmail').value = email;
+            document.getElementById('adminPhone').value = phone;
+            document.getElementById('adminAddress').value = address;
+            document.getElementById('adminState').value = state;
+            document.getElementById('adminCity').value = city;
+            document.getElementById('adminArea').value = area;
+            document.getElementById('summaryEmail').textContent = email || '-';
+            document.getElementById('summaryStatus').textContent = status;
+            document.getElementById('lastUpdatedText').textContent = new Date().toLocaleDateString('en-MY', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+
+            document.getElementById('sidebarUserName').textContent = name;
+            document.getElementById('sidebarUserRole').textContent = 'Admin';
+            document.getElementById('sidebarUserInitial').textContent = makeInitial(name);
+        }
+
+        function setupFormEvents() {
+            document.getElementById('profileForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const settings = getSavedSettings();
+                settings.name = document.getElementById('adminName').value.trim();
+                settings.email = document.getElementById('adminEmail').value.trim();
+                settings.phone = document.getElementById('adminPhone').value.trim();
+                settings.address = document.getElementById('adminAddress').value.trim();
+                settings.state = document.getElementById('adminState').value.trim();
+                settings.city = document.getElementById('adminCity').value.trim();
+                settings.area = document.getElementById('adminArea').value.trim();
+
+                if (!settings.name || !settings.email || !settings.phone || !settings.address || !settings.state || !settings.city || !settings.area) {
+                    showToast('Please fill in name, email, phone number, address, state, city, and area.', 'error');
+                    return;
+                }
+
+                saveSettings(settings);
+                loadSettings();
+                showToast('Admin profile saved locally. Connect backend API to save into database.', 'success');
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const toastDiv = document.createElement('div');
+            toastDiv.className = `fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm toast-notify ${type === 'success' ? 'bg-[#057A55]' : type === 'info' ? 'bg-blue-600' : 'bg-red-500'}`;
+            toastDiv.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : type === 'info' ? 'info' : 'alert-circle'}" class="w-5 h-5"></i> ${escapeHtml(message)}`;
+            document.body.appendChild(toastDiv);
+            lucide.createIcons();
+            setTimeout(() => toastDiv.remove(), 2800);
+        }
+
+        function escapeHtml(value) {
+            if (value === null || value === undefined) return '';
+            return String(value).replace(/[&<>"']/g, function (m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[m];
+            });
+        }
+
+        window.handleLogout = () => {
+            if (confirm('Are you sure you want to logout?')) {
+                showToast('Logging out...', 'info');
+                setTimeout(() => {
+                    if (typeof logout === 'function') {
+                        logout();
+                    } else {
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('loggedInUser');
+                        localStorage.removeItem('userRole');
+                        window.location.href = 'login.html';
+                    }
+                }, 500);
+            }
+        };
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | User Settings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+        }
+
+        .setting-card {
+            transition: all 0.2s ease;
+        }
+
+        .setting-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-clickable {
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-clickable:active {
+            transform: scale(0.97);
+        }
+
+        .toast-notify {
+            animation: slideInRight 0.3s ease forwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-[#A7F3D0] via-[#F8FAFC] to-[#A7F3D0] min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside
+        class="w-64 bg-white/95 backdrop-blur-sm border-r border-gray-100 flex flex-col p-6 hidden md:flex fixed h-full shadow-sm z-10">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-[#057A55] rounded-lg flex items-center justify-center shadow-md">
+                <i data-lucide="leaf" class="text-white w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-800 leading-none">RecycleMate</h1>
+                <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Green Member</span>
+            </div>
+        </div>
+
+        <nav class="space-y-1 flex-1">
+            <a href="dashboard.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i> Dashboard
+            </a>
+            <a href="schedule.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="calendar-range" class="w-5 h-5"></i> Pickup Scheduler
+            </a>
+            <a href="recyclecategory.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="trash-2" class="w-5 h-5"></i> Waste Categories
+            </a>
+            <a href="reward.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="award" class="w-5 h-5"></i> Rewards
+            </a>
+            <a href="history.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="history" class="w-5 h-5"></i> History
+            </a>
+            <a href="setting.html"
+                class="flex items-center gap-3 px-4 py-3 bg-[#EBF5F1] text-[#057A55] rounded-xl font-semibold transition">
+                <i data-lucide="settings" class="w-5 h-5"></i> Settings
+            </a>
+        </nav>
+
+        <div class="px-2 mb-6 pb-4 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                    <span id="sidebarUserInitial">U</span>
+                </div>
+                <div class="min-w-0">
+                    <p id="sidebarUserName" class="font-bold text-gray-800 text-sm truncate">Loading...</p>
+                    <p class="text-[9px] text-green-600">⭐ <span id="sidebarUserPoints">0</span> pts</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto space-y-4">
+            <a href="recyclingentry.html"
+                class="w-full bg-[#057A55] text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-green-100 hover:bg-[#046c4e] transition">
+                <i data-lucide="camera" class="w-5 h-5"></i> Capture Proof
+            </a>
+            <button onclick="logout()"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-red-500 transition w-full">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 md:ml-64 p-4 md:p-10 overflow-y-auto min-w-0">
+        <div class="mb-8">
+            <p class="text-[#057A55] font-bold text-xs uppercase tracking-widest mb-1">User Account</p>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Account <span
+                    class="text-[#057A55]">Settings</span></h2>
+            <p class="text-gray-500 text-sm mt-2 max-w-2xl">Manage your profile and view basic system information.
+            </p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8 max-w-5xl">
+            <div class="setting-card bg-white/90 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-green-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-[#057A55]"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Access Level</p>
+                        <h3 class="text-xl font-bold text-gray-800">User</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="setting-card bg-white/90 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="mail" class="w-5 h-5 text-blue-600"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs text-gray-400 font-medium">Email</p>
+                        <h3 class="text-xl font-bold text-gray-800 truncate" id="summaryEmail">-</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="setting-card bg-white/90 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-amber-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="circle-check" class="w-5 h-5 text-amber-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Account Status</p>
+                        <h3 class="text-xl font-bold text-gray-800" id="summaryStatus">Active</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-8 max-w-5xl">
+            <!-- User Profile -->
+            <section class="bg-white/90 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-gray-100 flex items-center justify-between">
+                    <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                        <i data-lucide="user-cog" class="w-5 h-5 text-[#057A55]"></i> User Profile
+                    </h3>
+                    <span class="text-xs bg-green-50 text-[#057A55] px-3 py-1 rounded-full font-bold">Editable</span>
+                </div>
+                <form id="profileForm" class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Full Name</label>
+                            <input type="text" id="userName" placeholder="Full name"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Email Address</label>
+                            <input type="email" id="userEmail" placeholder="user@example.com"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Phone Number</label>
+                            <input type="tel" id="userPhone" placeholder="+60 12 345 6789"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Role</label>
+                            <input type="text" value="User" disabled
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-gray-400 outline-none text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-sm font-semibold text-gray-700">Address</label>
+                            <textarea id="userAddress" rows="2" placeholder="Street address"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">State</label>
+                            <input type="text" id="userState" placeholder="e.g., Negeri Sembilan"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">City</label>
+                            <input type="text" id="userCity" placeholder="e.g., Seremban"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Area</label>
+                            <input type="text" id="userArea" placeholder="e.g., Seremban 2"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end mt-5">
+                        <button type="submit"
+                            class="px-5 py-2.5 bg-[#057A55] text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-md hover:bg-[#046c4e] transition btn-clickable">
+                            <i data-lucide="save" class="w-4 h-4"></i> Save Profile
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- System Information -->
+            <section class="bg-white/90 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-10">
+                <div class="p-5 border-b border-gray-100">
+                    <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                        <i data-lucide="info" class="w-5 h-5 text-[#057A55]"></i> System Information
+                    </h3>
+                </div>
+                <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div class="bg-gray-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-gray-400 font-medium">System Name</span>
+                        <span class="font-bold text-gray-700">RecycleMate</span>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-gray-400 font-medium">Version</span>
+                        <span class="font-bold text-gray-700">1.0</span>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-gray-400 font-medium">Portal</span>
+                        <span class="font-bold text-gray-700">Green Member</span>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-gray-400 font-medium">Last Updated</span>
+                        <span class="font-bold text-gray-700" id="lastUpdatedText">-</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const USER_SETTINGS_KEY = 'recycleMateUserSettings';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof requireAuth === 'function' && !requireAuth()) return;
+
+            if (typeof setupSessionMonitor === 'function') {
+                setupSessionMonitor();
+            }
+
+            if (typeof requireRole === 'function' && !requireRole(['user'])) return;
+
+            if (typeof displayUserInfo === 'function') {
+                await displayUserInfo();
+            } else {
+                displayUserInfoFallback();
+            }
+
+            initSettingsPage();
+        });
+
+        function getLoggedUserSafe() {
+            try {
+                if (typeof getLoggedInUser === 'function') return getLoggedInUser() || {};
+                return JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function displayUserInfoFallback() {
+            const user = getLoggedUserSafe();
+            const name = user.name || user.full_name || 'User';
+            const points = user.current_points || user.points || 0;
+
+            document.getElementById('sidebarUserName').textContent = name;
+            document.getElementById('sidebarUserInitial').textContent = makeInitial(name);
+            document.getElementById('sidebarUserPoints').textContent = Number(points || 0).toLocaleString();
+        }
+
+        function makeInitial(name) {
+            return String(name || 'U').charAt(0).toUpperCase() || 'U';
+        }
+
+        function initSettingsPage() {
+            lucide.createIcons();
+            loadSettings();
+            setupFormEvents();
+        }
+
+        function getSavedSettings() {
+            try {
+                return JSON.parse(localStorage.getItem(USER_SETTINGS_KEY) || '{}');
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function saveSettings(settings) {
+            localStorage.setItem(USER_SETTINGS_KEY, JSON.stringify(settings));
+        }
+
+        function loadSettings() {
+            const user = getLoggedUserSafe();
+            const settings = getSavedSettings();
+
+            const name = settings.name || user.full_name || user.name || 'User';
+            const email = settings.email || user.email || '';
+            const phone = settings.phone || user.phone_no || user.phone || '';
+            const address = settings.address || user.address || '';
+            const state = settings.state || user.state || '';
+            const city = settings.city || user.city || '';
+            const area = settings.area || user.area || '';
+            const status = user.status || settings.status || 'Active';
+            const points = user.current_points || user.points || 0;
+
+            document.getElementById('userName').value = name;
+            document.getElementById('userEmail').value = email;
+            document.getElementById('userPhone').value = phone;
+            document.getElementById('userAddress').value = address;
+            document.getElementById('userState').value = state;
+            document.getElementById('userCity').value = city;
+            document.getElementById('userArea').value = area;
+
+            document.getElementById('summaryEmail').textContent = email || '-';
+            document.getElementById('summaryStatus').textContent = status;
+            document.getElementById('lastUpdatedText').textContent = new Date().toLocaleDateString('en-MY', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+
+            document.getElementById('sidebarUserName').textContent = name;
+            document.getElementById('sidebarUserInitial').textContent = makeInitial(name);
+            document.getElementById('sidebarUserPoints').textContent = Number(points || 0).toLocaleString();
+        }
+
+        function setupFormEvents() {
+            document.getElementById('profileForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const settings = {
+                    name: document.getElementById('userName').value.trim(),
+                    email: document.getElementById('userEmail').value.trim(),
+                    phone: document.getElementById('userPhone').value.trim(),
+                    address: document.getElementById('userAddress').value.trim(),
+                    state: document.getElementById('userState').value.trim(),
+                    city: document.getElementById('userCity').value.trim(),
+                    area: document.getElementById('userArea').value.trim()
+                };
+
+                if (!settings.name || !settings.email || !settings.phone || !settings.address || !settings.state || !settings.city || !settings.area) {
+                    showToast('Please complete all profile details.', 'error');
+                    return;
+                }
+
+                saveSettings(settings);
+                loadSettings();
+                showToast('Profile saved locally. Connect backend API to save into database.', 'success');
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const toastDiv = document.createElement('div');
+            toastDiv.className = `fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm toast-notify ${type === 'success' ? 'bg-[#057A55]' : type === 'info' ? 'bg-blue-600' : 'bg-red-500'}`;
+            toastDiv.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : type === 'info' ? 'info' : 'alert-circle'}" class="w-5 h-5"></i> ${escapeHtml(message)}`;
+            document.body.appendChild(toastDiv);
+            lucide.createIcons();
+            setTimeout(() => toastDiv.remove(), 2800);
+        }
+
+        function escapeHtml(value) {
+            if (value === null || value === undefined) return '';
+            return String(value).replace(/[&<>"']/g, function (m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[m];
+            });
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                if (typeof window.logout === 'function' && window.logout !== logout) {
+                    window.logout();
+                    return;
+                }
+                localStorage.removeItem('token');
+                localStorage.removeItem('loggedInUser');
+                localStorage.removeItem('userRole');
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</body>
+
+</html>

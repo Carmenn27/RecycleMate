@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<script src="auth.js"></script>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | Join the Movement</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F0FDF4;
+        }
+
+        .bg-image-panel {
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.85) 0%, rgba(5, 122, 85, 0.9) 100%),
+                        url('register.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .custom-input:focus {
+            border-color: #057A55;
+            background-color: white;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(5, 122, 85, 0.1);
+        }
+
+        .custom-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236B7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            appearance: none;
+        }
+
+        .btn-primary {
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(5, 122, 85, 0.3);
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-[#A7F3D0] via-[#F8FAFC] to-[#A7F3D0] min-h-screen flex items-center justify-center p-4 md:p-6">
+
+    <div class="flex flex-col md:flex-row w-full max-w-[1200px] min-h-[800px] bg-white shadow-2xl overflow-hidden rounded-none md:rounded-[40px]">
+
+        <!-- Left Panel -->
+        <div class="w-full md:w-1/2 bg-image-panel p-10 md:p-16 flex flex-col justify-center text-white relative">
+
+            <div class="absolute top-8 left-8 md:top-10 md:left-10 flex items-center gap-2 z-10">
+                <div class="bg-white/20 p-2 rounded-lg backdrop-blur-sm">
+                    <i data-lucide="leaf" class="w-6 h-6 text-green-300"></i>
+                </div>
+                <span class="font-bold text-lg tracking-tight">RecycleMate</span>
+            </div>
+
+            <div class="relative z-10 text-center">
+                <h1 class="text-5xl md:text-7xl font-extrabold leading-[1.1] mb-6">
+                    Join the <br><span class="text-green-300">movement.</span>
+                </h1>
+                <p class="text-gray-100 text-base md:text-lg max-w-sm leading-relaxed mx-auto">
+                    Turn your sustainable actions into tangible rewards. Be part of a global ecosystem dedicated to the planet's vitality.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Right Panel -->
+        <div class="w-full md:w-1/2 p-8 md:p-16 flex flex-col justify-between bg-white">
+
+            <div class="flex-grow">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Create your account</h2>
+                <p class="text-gray-500 mb-8">Start your environmental journey today.</p>
+
+                <div id="messageBox" class="hidden mb-5 p-4 rounded-2xl font-semibold text-sm"></div>
+
+                <form id="registerForm" class="space-y-5">
+
+                    <!-- Full Name -->
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Full Name</label>
+                        <div class="relative">
+                            <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                            <input
+                                type="text"
+                                id="nameInput"
+                                required
+                                maxlength="60"
+                                placeholder="Enter your full name"
+                                class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input transition-all"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Email Address</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                            <input
+                                type="email"
+                                id="emailInput"
+                                required
+                                maxlength="60"
+                                placeholder="name@example.com"
+                                class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input transition-all"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Password + Phone -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Password</label>
+                            <div class="relative">
+                                <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                                <input
+                                    type="password"
+                                    id="passwordInput"
+                                    required
+                                    maxlength="15"
+                                    placeholder="••••••••"
+                                    class="w-full pl-12 pr-12 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input transition-all"
+                                >
+                                <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 cursor-pointer hover:text-gray-600" id="togglePassword">
+                                    <i data-lucide="eye" class="w-5 h-5"></i>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Phone Number</label>
+                            <div class="relative">
+                                <i data-lucide="phone" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                                <input
+                                    type="tel"
+                                    id="phoneInput"
+                                    required
+                                    maxlength="20"
+                                    placeholder="(+60) 12 345 6789"
+                                    class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input transition-all"
+                                >
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <p id="passwordHint" class="text-[10px] px-1 text-gray-400 transition-colors font-medium">
+                        Min 8 characters, max 15 characters. Must include Letter, Number, Special Character.
+                    </p>
+
+                    <!-- Address -->
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Street Address</label>
+                        <div class="relative">
+                            <i data-lucide="map-pin" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                            <input
+                                type="text"
+                                id="addressInput"
+                                required
+                                maxlength="100"
+                                placeholder="123 Eco Street, Green City"
+                                class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input transition-all"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- State + City -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">State</label>
+                            <div class="relative">
+                                <i data-lucide="map" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                                <select
+                                    id="stateSelect"
+                                    required
+                                    class="w-full pl-12 pr-8 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input custom-select transition-all"
+                                >
+                                    <option value="">Select State</option>
+                                    <option value="Johor">Johor</option>
+                                    <option value="Kedah">Kedah</option>
+                                    <option value="Kelantan">Kelantan</option>
+                                    <option value="Kuala Lumpur">Kuala Lumpur</option>
+                                    <option value="Labuan">Labuan</option>
+                                    <option value="Melaka">Melaka</option>
+                                    <option value="Negeri Sembilan">Negeri Sembilan</option>
+                                    <option value="Pahang">Pahang</option>
+                                    <option value="Penang">Penang</option>
+                                    <option value="Perak">Perak</option>
+                                    <option value="Perlis">Perlis</option>
+                                    <option value="Putrajaya">Putrajaya</option>
+                                    <option value="Sabah">Sabah</option>
+                                    <option value="Sarawak">Sarawak</option>
+                                    <option value="Selangor">Selangor</option>
+                                    <option value="Terengganu">Terengganu</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">City / District</label>
+                            <div class="relative">
+                                <i data-lucide="building-2" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                                <select
+                                    id="citySelect"
+                                    required
+                                    class="w-full pl-12 pr-8 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input custom-select transition-all"
+                                >
+                                    <option value="">Select State First</option>
+                                </select>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Area -->
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Area / Zone</label>
+                        <div class="relative">
+                            <i data-lucide="compass" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                            <select
+                                id="areaSelect"
+                                required
+                                class="w-full pl-12 pr-8 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input custom-select transition-all"
+                            >
+                                <option value="">Select City First</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <button
+                        type="submit"
+                        class="btn-primary w-full bg-[#057A55] hover:bg-[#046c4e] text-white font-bold py-5 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-green-100 active:scale-[0.98] mt-6"
+                    >
+                        Create Account
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+
+                </form>
+            </div>
+
+            <div class="mt-8 space-y-6">
+                <p class="text-center text-sm text-gray-500">
+                    Already have an account?
+                    <a href="login.html" class="text-green-700 font-bold hover:underline">Login here</a>
+                </p>
+
+                <p class="text-[9px] text-center font-bold text-gray-300 uppercase tracking-tighter">
+                    © 2025 RecycleMate. All rights reserved. Environmentally conscious software.
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // API URL for Node.js backend
+        const API_URL = "/api/register";
+
+        // ================================
+        // MALAYSIA ADDRESS DATABASE
+        // ================================
+        const areasByCity = {
+            "Johor Bahru": ["Johor Jaya", "Taman Molek", "Tebrau", "Kempas", "Larkin", "Danga Bay", "Permas Jaya", "Setia Tropika"],
+            "Batu Pahat": ["Bandar Penggaram", "Taman Flora Utama", "Taman Soga", "Taman Damai", "Sri Gading", "Parit Raja"],
+            "Kluang": ["Taman Kluang Baru", "Taman Tasik", "Taman Bersatu", "Kampung Melayu", "Bandar Tenggara"],
+            "Muar": ["Bandar Maharani", "Parit Jawa", "Bukit Pasir", "Tangkak", "Sungai Abong"],
+            "Segamat": ["Bandar Segamat", "Buloh Kasap", "Jementah", "Labis", "Bekok"],
+            "Kulai": ["Senai", "Kulai Besar", "Saleng", "Indahpura", "Bandar Baru Kulai"],
+            "Pasir Gudang": ["Kota Masai", "Taman Megah Ria", "Taman Rinting", "Bandar Seri Alam", "Kong Kong"],
+
+            "Alor Setar": ["Jalan Sultanah", "Taman PKNK", "Taman Aman", "Kepala Batas", "Anak Bukit", "Simpang Kuala"],
+            "Sungai Petani": ["Taman Ria", "Taman Sejati", "Laguna Merbok", "Sungai Lalang", "Bakar Arang", "Bandar Puteri Jaya"],
+            "Kulim": ["Kulim Square", "Taman Selasih", "Taman Kenari", "Lunas", "Padang Serai", "Kelang Lama"],
+            "Langkawi": ["Kuah", "Padang Matsirat", "Pantai Cenang", "Pantai Kok", "Datai Bay", "Ayer Hangat"],
+
+            "Kota Bharu": ["Kubang Kerian", "Peringat", "Wakaf Bharu", "Kota Sri Mutiara", "Panji", "Lundang", "Kadok"],
+            "Pasir Mas": ["Rantau Panjang", "Kubang Gadong", "Tendong", "Lemal", "Gual Periok", "Kelaboran"],
+
+            "Bukit Bintang": ["Jalan Bukit Bintang", "Changkat Bukit Bintang", "Imbi", "Pudu", "Hang Tuah", "Berjaya Times Square"],
+            "Cheras": ["Taman Cheras", "Taman Connaught", "Taman Mutiara", "Bandar Tun Razak", "Alam Damai", "Shamelin"],
+            "Damansara": ["Damansara Heights", "Sri Hartamas", "Mont Kiara", "Solaris Dutamas", "Pusat Bandar Damansara"],
+            "KLCC": ["Ampang Park", "Kampung Baru", "Stonor", "Binjai", "KLCC Park", "Persiaran KLCC"],
+            "Setapak": ["Taman Setapak", "Wangsa Maju", "Danau Kota", "Taman Melati", "Gombak", "Keramat"],
+            "Wangsa Maju": ["Seksyen 1-10", "Desa Setapak", "Taman Permata", "Danau Kota", "KL Metropolis"],
+            "Bangsar": ["Bangsar Baru", "Bangsar Utama", "Bukit Bandaraya", "Lucky Garden", "Taman SA", "Bukit Damansara"],
+            "Kepong": ["Metro Prima", "Desa Aman Puri", "Kepong Baru", "Jinjang", "Taman Bukit Maluri", "Sungai Besi"],
+
+            "Labuan Town": ["Victoria", "Batu Arang", "Ganggarak", "Layang-Layangan"],
+            "Victoria": ["Town Centre", "Financial Park", "Jalan Merdeka"],
+
+            "Melaka City": ["Bandar Hilir", "Taman Melaka Raya", "Banda Kaba", "Bukit Beruang", "Ayer Keroh", "Klebang", "Ujong Pasir"],
+            "Ayer Keroh": ["Taman Tun Razak", "Taman Botanikal", "The Sanderson", "Cheng", "Bachang", "Peringgit"],
+
+            "Seremban": ["Seremban 2", "Rasah", "Sikamat", "Taman Ampangan", "Lobak", "Oakland", "Paroi", "Senawang", "Bukit Galena"],
+            "Port Dickson": ["Teluk Kemang", "Si Rusa", "Lukut", "Bahau", "PD Waterfront", "Batu 1-10", "Taman Samudra"],
+            "Nilai": ["Putra Nilai", "Bandar Baru Nilai", "Mantin", "Pajam", "Labu", "Nilai Square", "USIM area"],
+
+            "Kuantan": ["Batu Hitam", "Beserah", "Bukit Ubi", "Gebeng", "Indera Mahkota", "Sungai Isap", "Tanjung Lumpur", "Semambu"],
+            "Temerloh": ["Bandar Temerloh", "Mentakab", "Lanchang", "Kuala Krau", "Sungai Jerik", "Bandar Jengka"],
+
+            "George Town": ["George Town Heritage", "Tanjung Tokong", "Tanjung Bungah", "Batu Ferringhi", "Pulau Tikus", "Green Lane", "Jelutong"],
+            "Butterworth": ["Bagan Ajam", "Bagan Dalam", "Bagan Jermal", "Mak Mandin", "Raja Uda", "Taman Bagan"],
+            "Bayan Lepas": ["Bayan Baru", "Sungai Nibong", "Batu Maung", "Queenbay", "FIZ 1-6", "Teluk Kumbar"],
+
+            "Ipoh": ["Ipoh Garden", "Greentown", "Canning Garden", "Bercham", "Chemor", "Menglembu", "Simpang Pulai", "Tasek", "Stadium"],
+            "Taiping": ["Pokok Assam", "Kampung Boyan", "Aulong", "Tupai", "Simpang", "Kota", "Bukit Larut", "Kamunting"],
+
+            "Kangar": ["Kaki Bukit", "Mata Ayer", "Arau", "Sungai Baru", "Seriab", "Behor Mali", "Utan Aji"],
+
+            "Putrajaya": ["Presint 1-20", "Precinct Diplomatic", "Pusat Pentadbiran", "Lebuh Sentosa", "Putra Square"],
+
+            "Kota Kinabalu": ["Likas", "Luyang", "Penampang", "Inanam", "Putatan", "Tanjung Aru", "Sutera Harbour", "Taman Rimba"],
+            "Sandakan": ["Elopura", "Karamunting", "Tanah Merah", "Batu Sapi", "Taman Labuk Jaya", "Sungai Manila"],
+
+            "Kuching": ["Padungan", "Kubah", "Batu Kawa", "Samajaya", "Tabuan Jaya", "Satok", "Petra Jaya", "Stampin", "Bintawa"],
+            "Sibu": ["Teku", "Sungei Merah", "Lanang", "Tanjung Kunyit", "Rantau Panjang", "Desa Sibu", "Oya Road"],
+            "Miri": ["Krokop", "Piasau", "Lutong", "Marina", "Bakam", "Jalan Miri-Pujut", "Senadin", "Riam"],
+            "Bintulu": ["Kidurong", "Tanjung Kidurong", "Samalaju", "Seberang Nyabong", "Taman Tunku", "Bandar Jaya"],
+
+            "Shah Alam": ["Seksyen 1-28", "UEP Subang Jaya", "Bukit Jelutong", "Setia Alam", "Kota Kemuning", "Denai Alam", "Elmina"],
+            "Petaling Jaya": ["SS1-SS26", "Sunway", "Bandar Utama", "Kelana Jaya", "Damansara Utama", "Ara Damansara", "Taman Megah"],
+            "Klang": ["Port Klang", "Bukit Raja", "Bandar Botanic", "Taman Eng Ann", "Bayu Perdana", "Pandamaran", "Klang Utama"],
+            "Subang Jaya": ["USJ 1-21", "Putra Heights", "SS12-19", "Equine Park", "Puchong", "Bandar Sunway", "Subang Perdana"],
+            "Kajang": ["Bandar Kajang", "Sungai Chua", "Saujana Impian", "Prima Saujana", "Mutiara Kajang", "Cheras Perdana"],
+            "Ampang": ["Ampang Hilir", "Ampang Indah", "Pandan Indah", "Taman Dagang", "Sri Nilam", "Ukay Perdana", "Tasik Tambahan"],
+
+            "Kuala Terengganu": ["Kuala Nerus", "Losong", "Pulau Duyong", "Manir", "Wakaf Tembusu", "Batu Buruk", "Kampung Baharu"],
+            "Kemaman": ["Chukai", "Kijal", "Kerteh", "Bandar Kemaman", "Air Putih", "Binjai"]
+        };
+
+        const citiesByState = {
+            "Johor": ["Johor Bahru", "Batu Pahat", "Kluang", "Muar", "Segamat", "Kulai", "Pasir Gudang"],
+            "Kedah": ["Alor Setar", "Sungai Petani", "Kulim", "Langkawi"],
+            "Kelantan": ["Kota Bharu", "Pasir Mas"],
+            "Kuala Lumpur": ["Bukit Bintang", "Cheras", "Damansara", "KLCC", "Setapak", "Wangsa Maju", "Bangsar", "Kepong"],
+            "Labuan": ["Labuan Town", "Victoria"],
+            "Melaka": ["Melaka City", "Ayer Keroh"],
+            "Negeri Sembilan": ["Seremban", "Port Dickson", "Nilai"],
+            "Pahang": ["Kuantan", "Temerloh"],
+            "Penang": ["George Town", "Butterworth", "Bayan Lepas"],
+            "Perak": ["Ipoh", "Taiping"],
+            "Perlis": ["Kangar"],
+            "Putrajaya": ["Putrajaya"],
+            "Sabah": ["Kota Kinabalu", "Sandakan"],
+            "Sarawak": ["Kuching", "Sibu", "Miri", "Bintulu"],
+            "Selangor": ["Shah Alam", "Petaling Jaya", "Klang", "Subang Jaya", "Kajang", "Ampang"],
+            "Terengganu": ["Kuala Terengganu", "Kemaman"]
+        };
+
+        const stateSelect = document.getElementById("stateSelect");
+        const citySelect = document.getElementById("citySelect");
+        const areaSelect = document.getElementById("areaSelect");
+        const registerForm = document.getElementById("registerForm");
+        const passwordInput = document.getElementById("passwordInput");
+        const toggleBtn = document.getElementById("togglePassword");
+        const passwordHint = document.getElementById("passwordHint");
+        const messageBox = document.getElementById("messageBox");
+
+        const secureRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,15}$/;
+
+        function showMessage(message, type) {
+            messageBox.classList.remove("hidden");
+
+            if (type === "success") {
+                messageBox.className = "mb-5 p-4 rounded-2xl bg-green-100 text-green-700 font-semibold text-sm";
+            } else {
+                messageBox.className = "mb-5 p-4 rounded-2xl bg-red-100 text-red-700 font-semibold text-sm";
+            }
+
+            messageBox.textContent = message;
+        }
+
+        function populateCities() {
+            const selectedState = stateSelect.value;
+
+            citySelect.innerHTML = '<option value="">Select City / District</option>';
+            areaSelect.innerHTML = '<option value="">Select City First</option>';
+            areaSelect.disabled = true;
+
+            if (selectedState && citiesByState[selectedState]) {
+                citiesByState[selectedState].forEach(city => {
+                    const option = document.createElement("option");
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+
+                citySelect.disabled = false;
+            } else {
+                citySelect.disabled = true;
+            }
+        }
+
+        function populateAreas() {
+            const selectedCity = citySelect.value;
+
+            areaSelect.innerHTML = '<option value="">Select Area / Zone</option>';
+
+            if (selectedCity && areasByCity[selectedCity]) {
+                areasByCity[selectedCity].forEach(area => {
+                    const option = document.createElement("option");
+                    option.value = area;
+                    option.textContent = area;
+                    areaSelect.appendChild(option);
+                });
+
+                areaSelect.disabled = false;
+            } else {
+                areaSelect.innerHTML = '<option value="">No areas available</option>';
+                areaSelect.disabled = true;
+            }
+        }
+
+        stateSelect.addEventListener("change", populateCities);
+        citySelect.addEventListener("change", populateAreas);
+
+        toggleBtn.onclick = () => {
+            const isPass = passwordInput.type === "password";
+            passwordInput.type = isPass ? "text" : "password";
+
+            toggleBtn.innerHTML = isPass
+                ? '<i data-lucide="eye-off" class="w-5 h-5"></i>'
+                : '<i data-lucide="eye" class="w-5 h-5"></i>';
+
+            lucide.createIcons();
+        };
+
+        passwordInput.oninput = () => {
+            if (secureRegex.test(passwordInput.value)) {
+                passwordHint.className = "text-[10px] px-1 text-green-600 font-medium";
+                passwordHint.innerText = "✓ Strong password!";
+            } else {
+                passwordHint.className = "text-[10px] px-1 text-red-500 font-medium";
+                passwordHint.innerText = "⚠ Min 8 characters, max 15 characters. Must include Letter, Number, Special Character.";
+            }
+        };
+
+        registerForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const full_name = document.getElementById("nameInput").value.trim();
+            const email = document.getElementById("emailInput").value.trim();
+            const password = passwordInput.value;
+            const phone_no = document.getElementById("phoneInput").value.trim();
+            const address = document.getElementById("addressInput").value.trim();
+            const state = stateSelect.value;
+            const city = citySelect.value;
+            const area = areaSelect.value;
+
+            if (!full_name || !email || !password || !phone_no || !address || !state || !city || !area) {
+                showMessage("Please fill in all fields.", "error");
+                return;
+            }
+
+            if (!secureRegex.test(password)) {
+                showMessage("Please use a stronger password.", "error");
+                passwordInput.focus();
+                return;
+            }
+
+            if (!email.includes("@") || !email.includes(".")) {
+                showMessage("Please enter a valid email address.", "error");
+                document.getElementById("emailInput").focus();
+                return;
+            }
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        full_name,
+                        email,
+                        password,
+                        phone_no,
+                        address,
+                        state,
+                        city,
+                        area
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage("Registration successful! Redirecting to login page...", "success");
+
+                    registerForm.reset();
+                    citySelect.innerHTML = '<option value="">Select State First</option>';
+                    areaSelect.innerHTML = '<option value="">Select City First</option>';
+
+                    setTimeout(() => {
+                        window.location.href = "login.html";
+                    }, 1500);
+                } else {
+                    showMessage(result.message || "Registration failed.", "error");
+                }
+
+            } catch (error) {
+                console.error(error);
+                showMessage("Cannot connect to server. Please make sure Node.js is running.", "error");
+            }
+        });
+
+        setTimeout(() => lucide.createIcons(), 100);
+    </script>
+
+</body>
+</html>

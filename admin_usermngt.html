@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | User Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #A7F3D0 0%, #F8FAFC 50%, #A7F3D0 100%);
+            min-height: 100vh;
+        }
+
+        .nav-item {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            background: #EBF5F1;
+            color: #057A55;
+            font-weight: 600;
+        }
+
+        .nav-item:not(.active):hover {
+            background: #F9FAFB;
+            color: #1F2937;
+        }
+
+        .btn-clickable {
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-clickable:active {
+            transform: scale(0.97);
+        }
+
+        .table-row-clickable {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .table-row-clickable:hover {
+            background: #F0FDF4;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .filter-btn.active {
+            background: #057A55;
+            color: white;
+            border-color: #057A55;
+        }
+
+        .toast-notify {
+            animation: slideInRight 0.3s ease forwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .stat-card {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .vehicle-badge {
+            background: #EFF6FF;
+            color: #1E40AF;
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .sort-btn {
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .sort-btn:hover {
+            background-color: #E5E7EB;
+        }
+
+        .sort-icon {
+            display: inline-block;
+            margin-left: 4px;
+            font-size: 10px;
+            opacity: 0.5;
+        }
+
+        .sort-icon.active {
+            opacity: 1;
+            color: #057A55;
+        }
+
+        .sidebar-blur {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex">
+
+    <!-- SIDEBAR -->
+    <aside
+        class="w-64 bg-white/95 backdrop-blur-sm border-r border-gray-100 flex flex-col p-6 hidden md:flex fixed h-full shadow-sm z-10">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-[#057A55] rounded-lg flex items-center justify-center shadow-md">
+                <i data-lucide="leaf" class="text-white w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-800 leading-none">RecycleMate</h1>
+                <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Admin Portal</span>
+            </div>
+        </div>
+
+        <nav class="space-y-1 flex-1" id="sidebarNav">
+            <a href="admin_analytic.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i> Analytics
+            </a>
+            <a href="admin_usermngt.html"
+                class="nav-item active flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium bg-[#EBF5F1] text-[#057A55]">
+                <i data-lucide="users" class="w-5 h-5"></i> User Management
+            </a>
+            <a href="admin_logistic.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="map-pin" class="w-5 h-5"></i> Logistics
+            </a>
+            <a href="admin_activitylog.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="clock" class="w-5 h-5"></i> Activity Logs
+            </a>
+            <a href="admin_reward.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="gift" class="w-5 h-5"></i> Rewards
+            </a>
+            <a href="admin_setting.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="settings" class="w-5 h-5"></i> Settings
+            </a>
+        </nav>
+
+        <div class="px-2 mb-6 pb-4 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                    <span id="sidebarUserInitial">A</span>
+                </div>
+                <div>
+                    <p id="sidebarUserName" class="font-bold text-gray-800 text-sm">Loading...</p>
+                    <p id="sidebarUserRole" class="text-[9px] text-gray-400">Admin</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto space-y-4">
+            <button onclick="handleLogout()"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-red-500 transition w-full text-left font-medium rounded-xl hover:bg-red-50">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 md:ml-64 p-4 md:p-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <p class="text-[#057A55] font-bold text-xs uppercase tracking-widest mb-1">Admin Control</p>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800">User <span class="text-[#057A55]">Management</span>
+            </h2>
+            <p class="text-gray-500 text-sm mt-2 max-w-2xl">Manage registered users, collectors with vehicle details,
+                and monitor engagement.</p>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative w-full mb-6">
+            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"></i>
+            <input type="text" id="searchUsers" placeholder="Search by name, email, role, or vehicle number..."
+                class="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-[#057A55] focus:border-transparent outline-none text-sm transition">
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+            <div class="stat-card bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all"
+                onclick="setRoleFilter('all')">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-green-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="users" class="w-5 h-5 text-[#057A55]"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Total Members</p>
+                        <h3 class="text-2xl font-bold text-gray-800" id="totalMembersCount">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all"
+                onclick="setRoleFilter('Collector')">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="truck" class="w-5 h-5 text-blue-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Active Collectors</p>
+                        <h3 class="text-2xl font-bold text-gray-800" id="activeCollectorsCount">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all"
+                onclick="showTopRecyclers()">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-amber-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="award" class="w-5 h-5 text-amber-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Total Points</p>
+                        <h3 class="text-2xl font-bold text-gray-800" id="impactPointsCount">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all"
+                onclick="showNewUsers()">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-purple-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="calendar-plus" class="w-5 h-5 text-purple-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">New This Month</p>
+                        <h3 class="text-2xl font-bold text-gray-800" id="newUsersCount">0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Role Filter Buttons -->
+        <div class="flex flex-wrap gap-2 mb-6 pb-2 border-b border-gray-200">
+            <button class="filter-btn px-5 py-2 rounded-full text-sm font-bold transition-all shadow-sm bg-[#057A55] text-white"
+                data-role="all" onclick="setRoleFilter('all')">All Roles</button>
+            <button class="filter-btn px-5 py-2 rounded-full text-sm font-bold transition-all shadow-sm bg-white text-gray-600 border border-gray-200"
+                data-role="User" onclick="setRoleFilter('User')">👤 Users</button>
+            <button class="filter-btn px-5 py-2 rounded-full text-sm font-bold transition-all shadow-sm bg-white text-gray-600 border border-gray-200"
+                data-role="Collector" onclick="setRoleFilter('Collector')">🚚 Collectors</button>
+            <button class="filter-btn px-5 py-2 rounded-full text-sm font-bold transition-all shadow-sm bg-white text-gray-600 border border-gray-200"
+                data-role="Admin" onclick="setRoleFilter('Admin')">⭐ Admins</button>
+        </div>
+
+        <!-- Action Button Row -->
+        <div class="flex justify-end mb-5">
+            <button id="addUserBtn"
+                class="px-5 py-2.5 bg-[#057A55] text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-md hover:bg-[#046c4e] transition btn-clickable">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> Add New User
+            </button>
+        </div>
+
+        <!-- Users Table -->
+        <div class="bg-white/90 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                    <i data-lucide="users" class="w-5 h-5 text-[#057A55]"></i> Registered Users
+                </h3>
+                <span class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full" id="userCountDisplay">0
+                    users</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left min-w-[1100px]">
+                    <thead>
+                        <tr class="text-xs text-gray-400 font-bold uppercase bg-gray-50/50 border-b border-gray-100">
+                            <th class="px-6 py-4 sort-btn" onclick="sortUsers('name')">User <span class="sort-icon" id="sort-name">↕️</span></th>
+                            <th class="px-6 py-4">Contact</th>
+                            <th class="px-6 py-4 sort-btn" onclick="sortUsers('role')">Role <span class="sort-icon" id="sort-role">↕️</span></th>
+                            <th class="px-6 py-4">Vehicle</th>
+                            <th class="px-6 py-4 text-center sort-btn" onclick="sortUsers('points')">Points/Kg <span class="sort-icon" id="sort-points">↕️</span></th>
+                            <th class="px-6 py-4 text-center sort-btn" onclick="sortUsers('status')">Status <span class="sort-icon" id="sort-status">↕️</span></th>
+                            <th class="px-6 py-4 text-center sort-btn" onclick="sortUsers('joined')">Joined Date <span class="sort-icon" id="sort-joined">↕️</span></th>
+                            <th class="px-6 py-4 text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit User Modal -->
+    <div id="userModal" class="modal-overlay">
+        <div class="modal-content bg-white rounded-2xl w-full max-w-2xl p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-5 pb-2 border-b border-gray-100">
+                <h3 id="modalTitle" class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    <i data-lucide="user-round-pen" class="w-5 h-5 text-[#057A55]"></i> Add New User
+                </h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 transition text-2xl leading-none">&times;</button>
+            </div>
+            <form id="userForm">
+                <input type="hidden" id="userId" value="">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="mb-2">
+                        <label class="text-sm font-semibold text-gray-700">Full Name <span class="text-red-500">*</span></label>
+                        <input type="text" id="userName" required placeholder="Enter full name"
+                            class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                    </div>
+                    <div class="mb-2">
+                        <label class="text-sm font-semibold text-gray-700">Email Address <span class="text-red-500">*</span></label>
+                        <input type="email" id="userEmail" required placeholder="name@example.com"
+                            class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                    </div>
+                    <div class="mb-2">
+                        <label class="text-sm font-semibold text-gray-700">Password</label>
+                        <input type="password" id="userPassword" placeholder="Enter password for new user"
+                            class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        <p id="passwordHelpText" class="text-[10px] text-gray-400 mt-1">Required for new users only (6-15 characters).</p>
+                    </div>
+                    <div class="mb-2">
+                        <label class="text-sm font-semibold text-gray-700">Phone Number <span class="text-red-500">*</span></label>
+                        <input type="tel" id="userPhone" required placeholder="+60 12 345 6789"
+                            class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                    </div>
+                    <div class="mb-2 md:col-span-2">
+                        <label class="text-sm font-semibold text-gray-700">Address</label>
+                        <textarea id="userAddress" rows="2" placeholder="Street address / house number"
+                            class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm"></textarea>
+                    </div>
+                    <div class="mb-2">
+                        <label class="text-sm font-semibold text-gray-700">State</label>
+                        <input type="text" id="userState" placeholder="e.g., Negeri Sembilan"
+                            class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                    </div>
+                    <div class="mb-2">
+                        <label class="text-sm font-semibold text-gray-700">City</label>
+                        <input type="text" id="userCity" placeholder="e.g., Seremban"
+                            class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                    </div>
+                    <div class="mb-2">
+                        <label class="text-sm font-semibold text-gray-700">Area</label>
+                        <input type="text" id="userArea" placeholder="e.g., Seremban 2"
+                            class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                    </div>
+                    <div class="mb-2">
+                        <label class="text-sm font-semibold text-gray-700">Role <span class="text-red-500">*</span></label>
+                        <select id="userRole"
+                            class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                            <option value="User">👤 User</option>
+                            <option value="Collector">🚚 Collector</option>
+                            <option value="Admin">⭐ Admin</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Vehicle Fields Container (Only for Collector role) -->
+                    <div id="vehicleFieldsContainer" style="display: none;">
+                        <div class="mb-2">
+                            <label class="text-sm font-semibold text-gray-700">Vehicle Number</label>
+                            <input type="text" id="userVehicleNumber" placeholder="e.g., BKK 1234"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                            <p class="text-[10px] text-gray-400 mt-1">Optional for Collector role</p>
+                        </div>
+                        <div class="mb-2">
+                            <label class="text-sm font-semibold text-gray-700">Vehicle Type</label>
+                            <select id="userVehicleType"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                                <option value="">Select Vehicle Type</option>
+                                <option value="Van">🚐 Van</option>
+                                <option value="Truck">🚚 Lorry</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <label class="text-sm font-semibold text-gray-700">Status</label>
+                        <select id="userStatus"
+                            class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 mt-6 pt-3 border-t border-gray-100">
+                    <button type="submit"
+                        class="flex-1 bg-[#057A55] text-white py-2.5 rounded-xl font-bold btn-clickable hover:bg-[#046c4e] transition">Save User</button>
+                    <button type="button" onclick="closeModal()"
+                        class="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-xl font-bold btn-clickable hover:bg-gray-200 transition">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // AUTHENTICATION CHECK
+        // ============================================
+        let usersData = [];
+        let currentRoleFilter = 'all';
+        let currentSearchTerm = '';
+        let isLoadingUsers = false;
+        
+        // Sorting variables
+        let sortColumn = 'name';
+        let sortDirection = 'asc';
+
+        const currentMonthYear = (() => {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const now = new Date();
+            return `${months[now.getMonth()]} ${now.getFullYear()}`;
+        })();
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!requireAuth()) return;
+            if (typeof setupSessionMonitor === 'function') {
+                setupSessionMonitor();
+            }
+            if (!requireRole(['admin'])) return;
+            
+            await displayUserInfo();
+            initAdminPage();
+            await loadUsersFromDatabase();
+        });
+
+        function initAdminPage() {
+            lucide.createIcons();
+            initializeFilterButtonStyles();
+        }
+
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        async function apiRequest(url, options = {}) {
+            const token = getToken();
+            const response = await fetch(url, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                    ...(options.headers || {})
+                }
+            });
+
+            const text = await response.text();
+            let data = {};
+
+            try {
+                data = text ? JSON.parse(text) : {};
+            } catch (error) {
+                throw new Error('Server returned invalid JSON. Please check server.js.');
+            }
+
+            if (!response.ok || data.success === false) {
+                throw new Error(data.message || 'Request failed.');
+            }
+
+            return data;
+        }
+
+        function mapDbUserToPageUser(user) {
+            const role = normalizeRole(user.role);
+            const name = user.full_name || user.name || 'Unknown User';
+            const createdAt = user.created_at ? new Date(user.created_at) : null;
+            const joinedDate = createdAt && !isNaN(createdAt)
+                ? createdAt.toLocaleDateString('en-MY', { day: '2-digit', month: 'short', year: 'numeric' })
+                : '-';
+            const joinedMonthYear = createdAt && !isNaN(createdAt)
+                ? createdAt.toLocaleDateString('en-MY', { month: 'short', year: 'numeric' })
+                : '-';
+
+            const fullAddress = [user.address, user.area, user.city, user.state].filter(Boolean).join(', ');
+
+            // Combine vehicle number and type for display
+            let vehicleDisplay = '—';
+            if (user.vehicle_no && user.vehicle_type) {
+                vehicleDisplay = `${user.vehicle_no} (${user.vehicle_type})`;
+            } else if (user.vehicle_no) {
+                vehicleDisplay = user.vehicle_no;
+            }
+
+            return {
+                id: Number(user.user_id || user.id),
+                name,
+                email: user.email || '-',
+                phone: user.phone_no || user.phone || '-',
+                address: fullAddress || user.address || '-',
+                role,
+                points: Number(user.current_points || user.points || 0),
+                kgRecycled: Number(user.kg_recycled || user.kgRecycled || 0),
+                status: user.status || 'Active',
+                avatar: makeAvatar(name),
+                joinedMonthYear: joinedMonthYear,
+                joinedDate: joinedDate,
+                joinedRaw: createdAt,
+                vehicleNumber: user.vehicle_no || null,
+                vehicleType: user.vehicle_type || null,
+                vehicleDisplay: vehicleDisplay,
+                state: user.state || '',
+                city: user.city || '',
+                area: user.area || '',
+                raw: user
+            };
+        }
+
+        function normalizeRole(role) {
+            const value = String(role || '').toLowerCase();
+            if (value === 'admin') return 'Admin';
+            if (value === 'collector') return 'Collector';
+            return 'User';
+        }
+
+        function makeAvatar(name) {
+            return String(name || 'U')
+                .split(' ')
+                .filter(Boolean)
+                .map(part => part[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase() || 'U';
+        }
+
+        // Sorting function
+        function sortUsers(column) {
+            if (sortColumn === column) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortColumn = column;
+                sortDirection = 'asc';
+            }
+            
+            // Update sort icons
+            updateSortIcons();
+            
+            // Sort the data
+            usersData.sort((a, b) => {
+                let valA, valB;
+                
+                switch(column) {
+                    case 'name':
+                        valA = a.name.toLowerCase();
+                        valB = b.name.toLowerCase();
+                        break;
+                    case 'role':
+                        valA = a.role.toLowerCase();
+                        valB = b.role.toLowerCase();
+                        break;
+                    case 'points':
+                        // Sort by points (higher is better for points/kg column)
+                        valA = a.points;
+                        valB = b.points;
+                        break;
+                    case 'status':
+                        valA = a.status.toLowerCase();
+                        valB = b.status.toLowerCase();
+                        break;
+                    case 'joined':
+                        valA = a.joinedRaw ? a.joinedRaw.getTime() : 0;
+                        valB = b.joinedRaw ? b.joinedRaw.getTime() : 0;
+                        break;
+                    default:
+                        valA = a.name.toLowerCase();
+                        valB = b.name.toLowerCase();
+                }
+                
+                if (valA < valB) return sortDirection === 'asc' ? -1 : 1;
+                if (valA > valB) return sortDirection === 'asc' ? 1 : -1;
+                return 0;
+            });
+            
+            renderUsersTable();
+        }
+
+        function updateSortIcons() {
+            const icons = ['name', 'role', 'points', 'status', 'joined'];
+            icons.forEach(icon => {
+                const element = document.getElementById(`sort-${icon}`);
+                if (element) {
+                    if (sortColumn === icon) {
+                        element.innerHTML = sortDirection === 'asc' ? '↑' : '↓';
+                        element.classList.add('active');
+                    } else {
+                        element.innerHTML = '↕️';
+                        element.classList.remove('active');
+                    }
+                }
+            });
+        }
+
+        async function loadUsersFromDatabase() {
+            if (isLoadingUsers) return;
+
+            try {
+                isLoadingUsers = true;
+                showTableLoading();
+
+                const result = await apiRequest(`/api/users?t=${Date.now()}`, {
+                    method: 'GET',
+                    headers: { 'Cache-Control': 'no-cache' }
+                });
+
+                usersData = (result.users || []).map(mapDbUserToPageUser);
+                
+                // Apply initial sort
+                sortUsers('name');
+                
+                updateStats();
+            } catch (error) {
+                console.error('Load users error:', error);
+                showToast(`Cannot load users from database. ${error.message}`, 'error');
+                usersData = [];
+                updateStats();
+                renderUsersTable();
+            } finally {
+                isLoadingUsers = false;
+            }
+        }
+
+        function showTableLoading() {
+            const tbody = document.getElementById('usersTableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="px-6 py-10 text-center text-gray-400">
+                        <div class="flex flex-col items-center gap-2">
+                            <i data-lucide="loader-2" class="w-6 h-6 animate-spin text-[#057A55]"></i>
+                            <span class="text-sm">Loading users from database...</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            lucide.createIcons();
+        }
+
+        function showToast(message, type = 'success') {
+            const toastDiv = document.createElement('div');
+            toastDiv.className = `fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm toast-notify ${type === 'success' ? 'bg-[#057A55]' : type === 'info' ? 'bg-blue-600' : 'bg-red-500'}`;
+            toastDiv.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : type === 'info' ? 'info' : 'alert-circle'}" class="w-5 h-5"></i> ${escapeHtml(message)}`;
+            document.body.appendChild(toastDiv);
+            lucide.createIcons();
+            setTimeout(() => { toastDiv.remove(); }, 3000);
+        }
+
+        function updateStats() {
+            document.getElementById('totalMembersCount').innerText = usersData.length;
+            const activeCollectors = usersData.filter(u => u.role === 'Collector' && String(u.status).toLowerCase() === 'active');
+            document.getElementById('activeCollectorsCount').innerText = activeCollectors.length;
+            const totalPoints = usersData.reduce((sum, u) => sum + Number(u.points || 0), 0);
+            document.getElementById('impactPointsCount').innerText = totalPoints.toLocaleString();
+            const newUsers = usersData.filter(u => u.joinedMonthYear === currentMonthYear);
+            document.getElementById('newUsersCount').innerText = newUsers.length;
+        }
+
+        function getFilteredUsers() {
+            let filtered = [...usersData];
+            if (currentRoleFilter !== 'all') {
+                filtered = filtered.filter(u => u.role === currentRoleFilter);
+            }
+            if (currentSearchTerm) {
+                const term = currentSearchTerm.toLowerCase();
+                filtered = filtered.filter(u =>
+                    String(u.name || '').toLowerCase().includes(term) ||
+                    String(u.email || '').toLowerCase().includes(term) ||
+                    String(u.role || '').toLowerCase().includes(term) ||
+                    String(u.vehicleNumber || '').toLowerCase().includes(term) ||
+                    String(u.phone || '').toLowerCase().includes(term) ||
+                    String(u.address || '').toLowerCase().includes(term) ||
+                    String(u.joinedDate || '').toLowerCase().includes(term)
+                );
+            }
+            return filtered;
+        }
+
+        function renderUsersTable() {
+            const filtered = getFilteredUsers();
+            const tbody = document.getElementById('usersTableBody');
+            document.getElementById('userCountDisplay').innerText = `${filtered.length} users`;
+
+            if (!filtered.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="px-6 py-10 text-center text-gray-400">
+                            <i data-lucide="users" class="w-8 h-8 mx-auto mb-2 text-gray-300"></i>
+                            <p class="font-semibold">No users found</p>
+                            <p class="text-xs mt-1">Try changing the search or filter.</p>
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(user => {
+                return `
+                    <tr class="border-b border-gray-50 hover:bg-gray-50 transition table-row-clickable" onclick="viewUserDetails(${user.id})">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-[#057A55] text-white flex items-center justify-center text-xs font-bold shadow-sm">${escapeHtml(user.avatar)}</div>
+                                <div>
+                                    <div class="font-semibold text-gray-800">${escapeHtml(user.name)}</div>
+                                    <div class="text-xs text-gray-400">${escapeHtml(user.email)}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm text-gray-700">${escapeHtml(user.phone)}</div>
+                            <div class="text-xs text-gray-400 truncate max-w-[180px]">${escapeHtml(user.address || '-')}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="text-xs px-2 py-1 rounded-full cursor-pointer ${user.role === 'Admin' ? 'bg-purple-100 text-purple-700' : user.role === 'Collector' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}" onclick="event.stopPropagation(); setRoleFilter('${user.role}')">${user.role}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            ${user.role === 'Collector' ? `<span class="vehicle-badge"><i data-lucide="truck" class="w-3 h-3"></i> ${escapeHtml(user.vehicleDisplay)}</span>` : '<span class="text-gray-400 text-xs">—</span>'}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <div class="font-bold text-[#057A55]">${Number(user.points || 0).toLocaleString()} pts</div>
+                            <div class="text-xs text-gray-400">${Number(user.kgRecycled || 0).toFixed(2)} kg</div>
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="text-xs px-2 py-1 rounded-full ${String(user.status).toLowerCase() === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${escapeHtml(user.status || '-')}</span>
+                        </td>
+                        <td class="px-6 py-4 text-center text-sm text-gray-500">${escapeHtml(user.joinedDate || '-')}</td>
+                        <td class="px-6 py-4 text-center" onclick="event.stopPropagation()">
+                            <button onclick="editUser(${user.id})" class="text-[#057A55] hover:text-[#046c4e] mr-3 transition" title="Edit user"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+                            <button onclick="deleteUser(${user.id})" class="text-red-400 hover:text-red-600 transition" title="Delete user"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/[&<>"']/g, function (m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[m];
+            });
+        }
+
+        function toggleVehicleFields() {
+            const roleSelect = document.getElementById('userRole');
+            const vehicleContainer = document.getElementById('vehicleFieldsContainer');
+            if (roleSelect && vehicleContainer) {
+                vehicleContainer.style.display = roleSelect.value === 'Collector' ? 'block' : 'none';
+            }
+        }
+
+        function viewUserDetails(id) {
+            const user = usersData.find(u => u.id === id);
+            if (user) {
+                showToast(`${user.name} | 🎯 ${user.points.toLocaleString()} pts | 📊 ${user.kgRecycled.toFixed(2)} kg | Status: ${user.status} | Joined: ${user.joinedDate}${user.vehicleDisplay !== '—' ? ` | 🚚 ${user.vehicleDisplay}` : ''}`, 'info');
+            }
+        }
+
+        function setRoleFilter(role) {
+            currentRoleFilter = role;
+            currentSearchTerm = document.getElementById('searchUsers')?.value.toLowerCase() || '';
+            
+            // Re-apply sorting after filter
+            sortUsers(sortColumn);
+            
+            updateRoleFilterButtons(role);
+        }
+
+        function updateRoleFilterButtons(role) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-[#057A55]', 'text-white');
+                btn.classList.add('bg-white', 'text-gray-600', 'border', 'border-gray-200');
+
+                if (btn.getAttribute('data-role') === role) {
+                    btn.classList.add('bg-[#057A55]', 'text-white');
+                    btn.classList.remove('bg-white', 'text-gray-600', 'border-gray-200');
+                }
+            });
+        }
+
+        function showTopRecyclers() {
+            const topUsers = [...usersData]
+                .sort((a, b) => Number(b.kgRecycled || 0) - Number(a.kgRecycled || 0))
+                .slice(0, 3);
+
+            if (!topUsers.length) {
+                showToast('No recycling data yet.', 'info');
+                return;
+            }
+
+            showToast(`🏆 Top Recyclers: ${topUsers.map(u => `${u.name} (${u.kgRecycled.toFixed(1)} kg)`).join(', ')}`, 'success');
+        }
+
+        function showNewUsers() {
+            setRoleFilter('all');
+            const newUsersThisMonth = usersData.filter(u => u.joinedMonthYear === currentMonthYear);
+            if (newUsersThisMonth.length === 0) {
+                showToast(`No new users joined in ${currentMonthYear}`, 'info');
+            } else {
+                showToast(`📅 ${newUsersThisMonth.length} user(s) joined in ${currentMonthYear}`, 'info');
+            }
+        }
+
+        function openModal(editingUser = null) {
+            const modal = document.getElementById('userModal');
+
+            if (editingUser) {
+                document.getElementById('modalTitle').innerHTML = '<i data-lucide="user-round-pen" class="w-5 h-5 text-[#057A55] inline mr-2"></i> Edit User';
+                document.getElementById('userId').value = editingUser.id;
+                document.getElementById('userName').value = editingUser.name;
+                document.getElementById('userEmail').value = editingUser.email;
+                document.getElementById('userPhone').value = editingUser.phone || '';
+                document.getElementById('userAddress').value = editingUser.raw?.address || '';
+                document.getElementById('userState').value = editingUser.raw?.state || editingUser.state || '';
+                document.getElementById('userCity').value = editingUser.raw?.city || editingUser.city || '';
+                document.getElementById('userArea').value = editingUser.raw?.area || editingUser.area || '';
+                document.getElementById('userRole').value = editingUser.role;
+                document.getElementById('userStatus').value = editingUser.status || 'Active';
+                document.getElementById('userVehicleNumber').value = editingUser.vehicleNumber || '';
+                document.getElementById('userVehicleType').value = editingUser.vehicleType || '';
+                document.getElementById('userPassword').value = '';
+                document.getElementById('userPassword').disabled = true;
+                document.getElementById('userPassword').placeholder = 'Password cannot be edited';
+                document.getElementById('userPassword').classList.add('bg-gray-100', 'cursor-not-allowed');
+                document.getElementById('passwordHelpText').textContent = 'Password cannot be edited by admin for security reasons.';
+            } else {
+                document.getElementById('modalTitle').innerHTML = '<i data-lucide="user-plus" class="w-5 h-5 text-[#057A55] inline mr-2"></i> Add New User';
+                document.getElementById('userForm').reset();
+                document.getElementById('userId').value = '';
+                document.getElementById('userRole').value = 'User';
+                document.getElementById('userStatus').value = 'Active';
+                document.getElementById('userVehicleNumber').value = '';
+                document.getElementById('userVehicleType').value = '';
+                document.getElementById('userState').value = '';
+                document.getElementById('userCity').value = '';
+                document.getElementById('userArea').value = '';
+                document.getElementById('userPassword').disabled = false;
+                document.getElementById('userPassword').classList.remove('bg-gray-100', 'cursor-not-allowed');
+                document.getElementById('userPassword').placeholder = 'Enter password for new user';
+                document.getElementById('passwordHelpText').textContent = 'Required for new users only (6-15 characters).';
+            }
+
+            toggleVehicleFields();
+            modal.classList.add('active');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('userModal').classList.remove('active');
+        }
+
+        function editUser(id) {
+            const user = usersData.find(u => u.id === id);
+            if (user) openModal(user);
+        }
+
+        async function deleteUser(id) {
+            const user = usersData.find(u => u.id === id);
+            if (!user) return;
+
+            if (!confirm(`⚠️ Are you sure you want to permanently remove ${user.name}? This action cannot be undone.`)) return;
+
+            try {
+                await apiRequest(`/api/users/${id}`, { method: 'DELETE' });
+                showToast('User removed successfully', 'success');
+                await loadUsersFromDatabase();
+            } catch (error) {
+                console.error('Delete user error:', error);
+                showToast(error.message, 'error');
+            }
+        }
+
+        document.getElementById('userForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const id = document.getElementById('userId').value;
+            const name = document.getElementById('userName').value.trim();
+            const email = document.getElementById('userEmail').value.trim();
+            const phone = document.getElementById('userPhone').value.trim();
+            const address = document.getElementById('userAddress').value.trim();
+            const state = document.getElementById('userState').value.trim();
+            const city = document.getElementById('userCity').value.trim();
+            const area = document.getElementById('userArea').value.trim();
+            const role = document.getElementById('userRole').value;
+            const status = document.getElementById('userStatus').value;
+            const vehicleNumber = document.getElementById('userVehicleNumber').value.trim() || null;
+            const vehicleType = document.getElementById('userVehicleType').value.trim() || null;
+            const password = document.getElementById('userPassword').value.trim();
+
+            if (!name || !email || !phone) {
+                showToast('Please fill all required fields.', 'error');
+                return;
+            }
+
+            if (!id && (!password || password.length < 6 || password.length > 15)) {
+                showToast('Password is required for new users and must be 6-15 characters.', 'error');
+                return;
+            }
+
+            const payload = {
+                full_name: name,
+                email,
+                phone_no: phone,
+                address: address || null,
+                role: role.toLowerCase(),
+                status,
+                vehicle_no: vehicleNumber,
+                vehicle_type: vehicleType,
+                state: state || null,
+                city: city || null,
+                area: area || null
+            };
+
+            if (!id) {
+                payload.password = password;
+                payload.current_points = 0;
+            }
+
+            try {
+                if (id) {
+                    await apiRequest(`/api/users/${id}`, {
+                        method: 'PUT',
+                        body: JSON.stringify(payload)
+                    });
+                    showToast('User updated successfully', 'success');
+                } else {
+                    await apiRequest('/api/users', {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    showToast('New user added successfully', 'success');
+                }
+
+                closeModal();
+                await loadUsersFromDatabase();
+            } catch (error) {
+                console.error('Save user error:', error);
+                showToast(error.message, 'error');
+            }
+        });
+
+        document.getElementById('userRole')?.addEventListener('change', toggleVehicleFields);
+        document.getElementById('searchUsers')?.addEventListener('input', (e) => {
+            currentSearchTerm = e.target.value.toLowerCase();
+            renderUsersTable();
+        });
+        document.getElementById('addUserBtn')?.addEventListener('click', () => openModal());
+
+        function initializeFilterButtonStyles() {
+            updateRoleFilterButtons(currentRoleFilter);
+        }
+
+        window.handleLogout = () => {
+            if (confirm('Are you sure you want to logout?')) {
+                showToast('Logging out...', 'info');
+                setTimeout(() => {
+                    if (typeof logout === 'function') {
+                        logout();
+                    } else {
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('loggedInUser');
+                        localStorage.removeItem('userRole');
+                        window.location.href = 'login.html';
+                    }
+                }, 500);
+            }
+        };
+
+        window.closeModal = closeModal;
+        window.setRoleFilter = setRoleFilter;
+        window.showTopRecyclers = showTopRecyclers;
+        window.showNewUsers = showNewUsers;
+        window.editUser = editUser;
+        window.deleteUser = deleteUser;
+        window.viewUserDetails = viewUserDetails;
+        window.sortUsers = sortUsers;
+    </script>
+</body>
+
+</html>

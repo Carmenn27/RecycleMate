@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | Capture Proof</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #A7F3D0 0%, #F8FAFC 50%, #A7F3D0 100%);
+            min-height: 100vh;
+        }
+
+        .nav-item {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            background: #EBF5F1;
+            color: #057A55;
+            font-weight: 600;
+        }
+
+        .nav-item:not(.active):hover {
+            background: #F9FAFB;
+            color: #1F2937;
+        }
+
+        .btn-clickable {
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-clickable:active {
+            transform: scale(0.97);
+        }
+
+        .toast-notify {
+            animation: slideInRight 0.3s ease forwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .upload-card {
+            transition: all 0.2s ease;
+            border: 2px dashed #E5E7EB;
+            cursor: pointer;
+        }
+
+        .upload-card:hover {
+            border-color: #057A55;
+            background: #F0FDF4;
+        }
+
+        .image-preview {
+            position: relative;
+            display: inline-block;
+        }
+
+        .remove-image {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: red;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .status-badge-pending {
+            background: #FEF3C7;
+            color: #D97706;
+        }
+
+        .status-badge-verified {
+            background: #D1FAE5;
+            color: #057A55;
+        }
+
+        .status-badge-rejected {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .filter-btn.active {
+            background: #057A55;
+            color: white;
+            border-color: #057A55;
+        }
+
+        .filter-btn:not(.active) {
+            background: white;
+            color: #374151;
+            border: 1px solid #E5E7EB;
+        }
+
+        .submission-card {
+            transition: all 0.2s;
+        }
+
+        .submission-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        .method-card {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .method-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .method-card.selected {
+            border: 2px solid #057A55;
+            background: #F0FDF4;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex">
+
+    <!-- SIDEBAR -->
+    <aside
+        class="w-64 bg-white/95 backdrop-blur-sm border-r border-gray-100 flex flex-col p-6 hidden md:flex fixed h-full shadow-sm z-10">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-[#057A55] rounded-lg flex items-center justify-center shadow-md">
+                <i data-lucide="leaf" class="text-white w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-800 leading-none">RecycleMate</h1>
+                <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Green Member</span>
+            </div>
+        </div>
+
+        <nav class="space-y-1 flex-1">
+            <a href="dashboard.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i> Dashboard
+            </a>
+            <a href="schedule.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="calendar-range" class="w-5 h-5"></i> Pickup Scheduler
+            </a>
+            <a href="recyclecategory.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="trash-2" class="w-5 h-5"></i> Waste Categories
+            </a>
+            <a href="reward.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="award" class="w-5 h-5"></i> Rewards
+            </a>
+            <a href="history.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="history" class="w-5 h-5"></i> History
+            </a>
+            <a href="setting.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="settings" class="w-5 h-5"></i> Settings
+            </a>
+        </nav>
+
+        <div class="px-2 mb-6 pb-4 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                    <span id="sidebarUserInitial">U</span>
+                </div>
+                <div>
+                    <p id="sidebarUserName" class="font-bold text-gray-800 text-sm">Loading...</p>
+                    <p class="text-[9px] text-green-600">⭐ <span id="sidebarUserPoints">0</span> pts</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto space-y-4">
+            <a href="recyclingentry.html"
+                class="w-full bg-[#057A55] text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-green-100 hover:bg-[#046c4e] transition">
+                <i data-lucide="camera" class="w-5 h-5"></i> Capture Proof
+            </a>
+            <button onclick="logout()"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-red-500 transition w-full text-left font-medium rounded-xl hover:bg-red-50">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 md:ml-64 p-4 md:p-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <p class="text-[#057A55] font-bold text-xs uppercase tracking-widest mb-1">Capture Proof</p>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Submit <span
+                    class="text-[#057A55]">Recycling</span> Proof</h2>
+            <p class="text-gray-500 text-sm mt-2 max-w-2xl">Follow the steps below to earn points for your recycling
+                efforts.</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+            <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Submissions</p>
+                        <p class="text-3xl font-bold text-gray-800 mt-1" id="totalSubmissions">0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
+                        <i data-lucide="camera" class="w-6 h-6 text-blue-500"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Points Earned</p>
+                        <div class="flex items-baseline gap-1">
+                            <p class="text-3xl font-black text-[#057A55]" id="pointsEarned">0</p>
+                            <span class="text-sm font-semibold text-green-600">pts</span>
+                        </div>
+                        <p class="text-[10px] text-green-600 mt-1">Snap & Throw + Drop Off</p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                        <i data-lucide="award" class="w-6 h-6 text-green-600"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Pending Verification</p>
+                        <p class="text-3xl font-bold text-gray-800 mt-1" id="pendingCount">0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-yellow-50 rounded-xl flex items-center justify-center">
+                        <i data-lucide="clock" class="w-6 h-6 text-yellow-500"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 1: RULES -->
+        <div id="stepRules" class="step active">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <div
+                        class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                        1</div>
+                    <h3 class="text-xl font-bold text-gray-800">Review the Rules</h3>
+                </div>
+                <div class="bg-amber-50 border-l-4 border-amber-500 rounded-2xl p-5 mb-6">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i data-lucide="clipboard-list" class="w-5 h-5 text-amber-600"></i>
+                        <h3 class="font-bold text-gray-800">📋 Capture Proof Rules</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                        <div class="flex items-start gap-2 p-2 rounded-lg"><span
+                                class="text-green-600 font-bold">✓</span><span><strong>Valid items only:</strong> Metal
+                                cans, Plastic bottles, Paper/Cardboard, Glass bottles</span></div>
+                        <div class="flex items-start gap-2 p-2 rounded-lg"><span
+                                class="text-red-600 font-bold">✗</span><span><strong>NO e-waste</strong> (electronics go
+                                to special events)</span></div>
+                        <div class="flex items-start gap-2 p-2 rounded-lg"><span
+                                class="text-green-600 font-bold">✓</span><span><strong>Clear, well-lit photos</strong> —
+                                item must be identifiable</span></div>
+                        <div class="flex items-start gap-2 p-2 rounded-lg"><span
+                                class="text-green-600 font-bold">✓</span><span><strong>Show the recycling bin</strong>
+                                in your photo (Snap & Throw only)</span></div>
+                        <div class="flex items-start gap-2 p-2 rounded-lg"><span
+                                class="text-green-600 font-bold">✓</span><span><strong>Original photos only</strong> —
+                                no screenshots or edited images</span></div>
+                        <div class="flex items-start gap-2 p-2 rounded-lg"><span
+                                class="text-green-600 font-bold">✓</span><span><strong>One submission per item</strong>
+                                — don't reuse the same photo</span></div>
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button onclick="goToStep('method')"
+                        class="bg-[#057A55] text-white px-6 py-3 rounded-xl font-bold btn-clickable flex items-center gap-2">
+                        I Understand, Continue <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2: CHOOSE METHOD -->
+        <div id="stepMethod" class="step">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <div
+                        class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                        2</div>
+                    <h3 class="text-xl font-bold text-gray-800">Choose Submission Method</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div id="methodSnapThrow"
+                        class="method-card bg-white border-2 border-gray-200 rounded-2xl p-6 text-center hover:shadow-lg cursor-pointer"
+                        onclick="selectMethod('snapthrow')">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i data-lucide="camera" class="w-8 h-8 text-[#057A55]"></i>
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-800">Snap & Throw</h4>
+                        <p class="text-sm text-gray-500 mt-2">Snap a photo at a recycling bin<br>and upload for
+                            verification</p>
+                        <div class="mt-4 flex flex-wrap justify-center gap-2">
+                            <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">5 points per
+                                snap</span>
+                            <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full">Max 10/day</span>
+                        </div>
+                        <div class="mt-4 text-xs text-gray-400"><span>📸 2 photos required</span><span
+                                class="mx-1">•</span><span>🗑️ Must show bin</span></div>
+                    </div>
+                    <div id="methodDropoff"
+                        class="method-card bg-white border-2 border-gray-200 rounded-2xl p-6 text-center hover:shadow-lg cursor-pointer"
+                        onclick="selectMethod('dropoff')">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i data-lucide="building-2" class="w-8 h-8 text-blue-600"></i>
+                        </div>
+                        <h4 class="text-lg font-bold text-gray-800">Drop Off at Counter</h4>
+                        <p class="text-sm text-gray-500 mt-2">Bring items to our counter<br>staff processes for you</p>
+                        <div class="mt-4 flex flex-wrap justify-center gap-2">
+                            <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Higher
+                                points</span>
+                            <span class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full">Instant
+                                approval</span>
+                        </div>
+                        <div class="mt-4 text-xs text-gray-400"><span>📸 1 photo minimum</span><span
+                                class="mx-1">•</span><span>🏪 Admin verified</span></div>
+                    </div>
+                </div>
+                <div class="flex justify-between">
+                    <button onclick="goToStep('rules')"
+                        class="px-6 py-3 rounded-xl font-bold text-gray-500 hover:text-gray-700 btn-clickable flex items-center gap-2">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i> Back
+                    </button>
+                    <button id="continueBtn" onclick="goToMethodForm()" disabled
+                        class="bg-gray-300 text-gray-500 px-6 py-3 rounded-xl font-bold btn-clickable">Continue</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3A: SNAP & THROW FORM -->
+        <div id="stepSnapThrow" class="step">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <div
+                        class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                        3</div>
+                    <h3 class="text-xl font-bold text-gray-800">Snap & Throw Submission</h3>
+                </div>
+                <div class="bg-green-50 rounded-xl p-4 mb-6">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="info" class="w-5 h-5 text-green-600"></i>
+                        <span class="font-semibold text-green-800">Points: 5 points per approved snap | Max
+                            10/day</span>
+                    </div>
+                    <p class="text-sm text-green-700">Today's remaining: <strong id="remainingSnapsDisplay">10</strong>
+                        snaps</p>
+                </div>
+                <form id="snapThrowForm">
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Item Type *</label>
+                        <select id="itemType" required
+                            class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none">
+                            <option value="">Select item type</option>
+                            <option value="Metal Can">🥫 Metal Can (Aluminum/Tin)</option>
+                            <option value="Plastic Bottle">🥤 Plastic Bottle (PET/HDPE)</option>
+                            <option value="Paper/Cardboard">📄 Paper / Cardboard</option>
+                            <option value="Glass Bottle">🍾 Glass Bottle/Jar</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Photos (Minimum 2) *</label>
+                        <p class="text-xs text-gray-500 mb-3">⚠️ Must show the item NEXT to the recycling bin</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <div class="upload-card rounded-xl p-4 text-center" onclick="triggerFileInput(0)">
+                                    <i data-lucide="camera" class="w-6 h-6 mx-auto text-gray-400 mb-1"></i>
+                                    <p class="text-xs text-gray-500">Photo 1 *</p>
+                                    <input type="file" id="snapPhoto1" accept="image/*" class="hidden"
+                                        onchange="previewSnapImage(0, this)">
+                                    <div id="snapPreview1" class="mt-2 hidden"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="upload-card rounded-xl p-4 text-center" onclick="triggerFileInput(1)">
+                                    <i data-lucide="camera" class="w-6 h-6 mx-auto text-gray-400 mb-1"></i>
+                                    <p class="text-xs text-gray-500">Photo 2 *</p>
+                                    <input type="file" id="snapPhoto2" accept="image/*" class="hidden"
+                                        onchange="previewSnapImage(1, this)">
+                                    <div id="snapPreview2" class="mt-2 hidden"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p id="snapPhotoError" class="text-red-500 text-xs mt-2 hidden">⚠️ Please upload at least 2
+                            photos</p>
+                    </div>
+                    <div class="flex justify-between mt-6">
+                        <button type="button" onclick="goToStep('method')"
+                            class="px-6 py-3 rounded-xl font-bold text-gray-500 hover:text-gray-700 btn-clickable flex items-center gap-2">
+                            <i data-lucide="arrow-left" class="w-5 h-5"></i> Back
+                        </button>
+                        <button type="submit"
+                            class="bg-[#057A55] text-white px-6 py-3 rounded-xl font-bold btn-clickable flex items-center gap-2">
+                            Submit Snap <i data-lucide="send" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- STEP 3B: DROP OFF FORM - REMOVED ITEMS DESCRIPTION -->
+        <div id="stepDropoff" class="step">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <div
+                        class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                        3</div>
+                    <h3 class="text-xl font-bold text-gray-800">Drop Off at Counter</h3>
+                </div>
+                <div class="bg-blue-50 rounded-xl p-4 mb-6">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="building-2" class="w-5 h-5 text-blue-600"></i>
+                        <span class="font-semibold text-blue-800">How it works:</span>
+                    </div>
+                    <p class="text-sm text-blue-700">Bring your items to our counter. Staff will verify, weigh (if
+                        applicable), and award points instantly. Higher points for bulk/drop-off!</p>
+                </div>
+                <form id="dropoffForm">
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Select Drop-off Location *</label>
+                        <select id="dropoffCounterLocation" required
+                            class="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none">
+                            <option value="">Select location</option>
+                            <option value="RecycleMate HQ - PJ">🏪 RecycleMate HQ - PJ (123, Jalan Recycling)</option>
+                            <option value="RecycleMate @ The Gardens Mall">🛍️ RecycleMate @ The Gardens Mall (Level P2)
+                            </option>
+                            <option value="RecycleMate @ TBM Outlet">🏬 RecycleMate @ TBM Outlet</option>
+                            <option value="RecycleMate @ IPC">🏪 RecycleMate @ IPC Shopping Centre</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Photos (Minimum 1, Maximum 2)
+                            *</label>
+                        <p class="text-xs text-gray-500 mb-3">📸 Upload photos of your items</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <div class="upload-card rounded-xl p-4 text-center"
+                                    onclick="triggerDropoffFileInput(0)">
+                                    <i data-lucide="camera" class="w-6 h-6 mx-auto text-gray-400 mb-1"></i>
+                                    <p class="text-xs text-gray-500">Photo 1 *</p>
+                                    <input type="file" id="dropoffPhoto1" accept="image/*" class="hidden"
+                                        onchange="previewDropoffImage(0, this)">
+                                    <div id="dropoffPreview1" class="mt-2 hidden"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="upload-card rounded-xl p-4 text-center"
+                                    onclick="triggerDropoffFileInput(1)">
+                                    <i data-lucide="camera" class="w-6 h-6 mx-auto text-gray-400 mb-1"></i>
+                                    <p class="text-xs text-gray-500">Photo 2 (Optional)</p>
+                                    <input type="file" id="dropoffPhoto2" accept="image/*" class="hidden"
+                                        onchange="previewDropoffImage(1, this)">
+                                    <div id="dropoffPreview2" class="mt-2 hidden"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <p id="dropoffPhotoError" class="text-red-500 text-xs mt-2 hidden">⚠️ Please upload at least 1
+                            photo</p>
+                    </div>
+                    <div class="bg-yellow-50 rounded-xl p-4 mb-4">
+                        <p class="text-sm text-yellow-800 flex items-center gap-2">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                            <strong>Note:</strong> This is a drop-off request. Staff will verify your items and award
+                            points when you physically bring them to the counter.
+                        </p>
+                    </div>
+                    <div class="flex justify-between mt-6">
+                        <button type="button" onclick="goToStep('method')"
+                            class="px-6 py-3 rounded-xl font-bold text-gray-500 hover:text-gray-700 btn-clickable flex items-center gap-2">
+                            <i data-lucide="arrow-left" class="w-5 h-5"></i> Back
+                        </button>
+                        <button type="submit"
+                            class="bg-[#057A55] text-white px-6 py-3 rounded-xl font-bold btn-clickable flex items-center gap-2">
+                            Submit Drop-off Request <i data-lucide="send" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Submissions History -->
+        <div class="mt-8">
+            <div class="flex flex-wrap gap-3 mb-6 pb-2 border-b border-gray-200">
+                <button
+                    class="filter-btn px-5 py-2 rounded-full text-sm font-bold shadow-sm active bg-[#057A55] text-white"
+                    data-filter="all">📋 All</button>
+                <button
+                    class="filter-btn px-5 py-2 rounded-full text-sm font-bold shadow-sm bg-white text-gray-600 border border-gray-200"
+                    data-filter="pending">⏳ Pending</button>
+                <button
+                    class="filter-btn px-5 py-2 rounded-full text-sm font-bold shadow-sm bg-white text-gray-600 border border-gray-200"
+                    data-filter="verified">✅ Verified</button>
+                <button
+                    class="filter-btn px-5 py-2 rounded-full text-sm font-bold shadow-sm bg-white text-gray-600 border border-gray-200"
+                    data-filter="rejected">❌ Rejected</button>
+            </div>
+            <div id="submissionsList" class="space-y-4"></div>
+            <div id="emptyState" class="hidden text-center py-16 bg-white/50 rounded-3xl mt-4">
+                <i data-lucide="camera" class="w-16 h-16 text-gray-300 mx-auto mb-4"></i>
+                <h3 class="text-lg font-semibold text-gray-600">No submissions yet</h3>
+                <p class="text-sm text-gray-400 mt-1">Submit your first capture proof to earn points!</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="auth.js"></script>
+    <script>
+        const POINTS_PER_SNAP = 5;
+        const DAILY_LIMIT = 10;
+
+        let selectedMethod = null;
+        let submissions = [];
+        let currentFilter = 'all';
+        let snapPhotos = [null, null];
+        let dropoffPhotos = [null, null];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!requireAuth()) return;
+            if (typeof setupSessionMonitor === 'function') {
+                setupSessionMonitor();
+            }
+            if (!requireRole(['user'])) return;
+
+            await displayUserInfo();
+            lucide.createIcons();
+            await loadSubmissions();
+            await updateStats();
+            await updateRemainingDisplay();
+        });
+
+        // ========== DATABASE FUNCTIONS ==========
+
+        async function loadSubmissions() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    console.error("No token found");
+                    return [];
+                }
+
+                const user = getLoggedInUser();
+                if (!user || !user.id) {
+                    console.error("No user found");
+                    return [];
+                }
+
+                console.log("Loading submissions for user:", user.id);
+
+                const response = await fetch(`/api/recycling/entries/${user.id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const result = await response.json();
+                console.log("API Response:", result);
+
+                if (result.success) {
+                    submissions = result.entries || [];
+                    console.log(`Loaded ${submissions.length} submissions`);
+                    renderSubmissions();
+                    await calculateAndDisplayPoints();
+                    await updateStats();
+                } else {
+                    console.error("Failed to load submissions:", result.message);
+                    submissions = [];
+                }
+                return submissions;
+            } catch (error) {
+                console.error("Error loading submissions:", error);
+                submissions = [];
+                return [];
+            }
+        }
+
+        async function calculateAndDisplayPoints() {
+            const snapPoints = submissions
+                .filter(s => s.entry_type === 'snapthrow' && s.status === 'verified')
+                .reduce((sum, s) => sum + (s.points_earned || 0), 0);
+
+            const dropoffPoints = submissions
+                .filter(s => s.entry_type === 'dropoff' && s.status === 'verified')
+                .reduce((sum, s) => sum + (s.points_earned || 0), 0);
+
+            const totalPoints = snapPoints + dropoffPoints;
+
+            const pointsEarnedEl = document.getElementById('pointsEarned');
+            if (pointsEarnedEl) pointsEarnedEl.innerText = totalPoints;
+
+            await updateSidebarOverallPoints();
+        }
+
+        async function updateSidebarOverallPoints() {
+            try {
+                const user = getLoggedInUser();
+                const token = localStorage.getItem('token');
+
+                if (!user || !user.id || !token) return;
+
+                const response = await fetch(`/api/user/total-points/${user.id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const sidebarPoints = document.getElementById('sidebarUserPoints');
+                    if (sidebarPoints) {
+                        sidebarPoints.innerText = result.total_points || 0;
+                    }
+
+                    const updatedUser = {
+                        ...user,
+                        current_points: result.total_points || 0
+                    };
+
+                    localStorage.setItem('loggedInUser', JSON.stringify(updatedUser));
+                }
+            } catch (error) {
+                console.error("Error updating sidebar overall points:", error);
+            }
+        }
+
+        async function updateStats() {
+            try {
+                const total = submissions.length;
+                const pending = submissions.filter(s => s.status === 'pending').length;
+
+                const totalSubmissionsEl = document.getElementById('totalSubmissions');
+                const pendingCountEl = document.getElementById('pendingCount');
+
+                if (totalSubmissionsEl) totalSubmissionsEl.innerText = total;
+                if (pendingCountEl) pendingCountEl.innerText = pending;
+
+                await calculateAndDisplayPoints();
+            } catch (error) {
+                console.error("Error updating stats:", error);
+            }
+        }
+
+        async function getTodaySnapCount() {
+            try {
+                const user = getLoggedInUser();
+                if (!user || !user.id) return 0;
+
+                const token = localStorage.getItem('token');
+                const response = await fetch(`/api/recycling/today-count/${user.id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const result = await response.json();
+                return result.success ? (result.count || 0) : 0;
+            } catch (error) {
+                console.error("Error getting today's snap count:", error);
+                return 0;
+            }
+        }
+
+        async function updateRemainingDisplay() {
+            const todayCount = await getTodaySnapCount();
+            const remaining = Math.max(0, DAILY_LIMIT - todayCount);
+            const remainingEl = document.getElementById('remainingSnapsDisplay');
+            if (remainingEl) remainingEl.innerText = remaining;
+            return remaining;
+        }
+
+        async function canSubmitSnap() {
+            const remaining = await updateRemainingDisplay();
+            if (remaining <= 0) {
+                showToast(`❌ Daily limit reached! Max ${DAILY_LIMIT} snaps per day.`, 'error');
+                return false;
+            }
+            return true;
+        }
+
+        // ========== IMAGE HANDLING ==========
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // ========== STEP NAVIGATION ==========
+
+        function goToStep(step) {
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+            let stepId = step;
+            if (step === 'snapthrow') stepId = 'SnapThrow';
+            if (step === 'dropoff') stepId = 'Dropoff';
+            if (step === 'rules') stepId = 'Rules';
+            if (step === 'method') stepId = 'Method';
+            const targetElement = document.getElementById(`step${stepId}`);
+            if (targetElement) targetElement.classList.add('active');
+            lucide.createIcons();
+        }
+
+        function selectMethod(method) {
+            selectedMethod = method;
+            const snapCard = document.getElementById('methodSnapThrow');
+            const dropoffCard = document.getElementById('methodDropoff');
+
+            if (snapCard) snapCard.classList.remove('selected');
+            if (dropoffCard) dropoffCard.classList.remove('selected');
+
+            const selectedCard = document.getElementById(`method${method === 'snapthrow' ? 'SnapThrow' : 'Dropoff'}`);
+            if (selectedCard) selectedCard.classList.add('selected');
+
+            const continueBtn = document.getElementById('continueBtn');
+            if (continueBtn) {
+                continueBtn.disabled = false;
+                continueBtn.classList.remove('bg-gray-300', 'text-gray-500');
+                continueBtn.classList.add('bg-[#057A55]', 'text-white');
+            }
+            lucide.createIcons();
+        }
+
+        async function goToMethodForm() {
+            if (selectedMethod === 'snapthrow') {
+                const canSubmit = await canSubmitSnap();
+                if (!canSubmit) return;
+                goToStep('snapthrow');
+                await updateRemainingDisplay();
+            } else if (selectedMethod === 'dropoff') {
+                goToStep('dropoff');
+            }
+            lucide.createIcons();
+        }
+
+        // ========== SNAP & THROW FUNCTIONS ==========
+
+        function triggerFileInput(index) {
+            document.getElementById(`snapPhoto${index + 1}`).click();
+        }
+
+        function previewSnapImage(index, input) {
+            if (input.files && input.files[0]) {
+                snapPhotos[index] = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const previewDiv = document.getElementById(`snapPreview${index + 1}`);
+                    if (previewDiv) {
+                        previewDiv.innerHTML = `<div class="image-preview relative"><img src="${e.target.result}" class="w-full h-24 object-cover rounded-lg"><div class="remove-image" onclick="removeSnapImage(${index})">×</div></div>`;
+                        previewDiv.classList.remove('hidden');
+                    }
+                    lucide.createIcons();
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeSnapImage(index) {
+            snapPhotos[index] = null;
+            const fileInput = document.getElementById(`snapPhoto${index + 1}`);
+            if (fileInput) fileInput.value = '';
+            const previewDiv = document.getElementById(`snapPreview${index + 1}`);
+            if (previewDiv) {
+                previewDiv.innerHTML = '';
+                previewDiv.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        // ========== DROP OFF FUNCTIONS ==========
+
+        function triggerDropoffFileInput(index) {
+            document.getElementById(`dropoffPhoto${index + 1}`).click();
+        }
+
+        function previewDropoffImage(index, input) {
+            if (input.files && input.files[0]) {
+                dropoffPhotos[index] = input.files[0];
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const previewDiv = document.getElementById(`dropoffPreview${index + 1}`);
+                    if (previewDiv) {
+                        previewDiv.innerHTML = `<div class="image-preview relative"><img src="${e.target.result}" class="w-full h-24 object-cover rounded-lg"><div class="remove-image" onclick="removeDropoffImage(${index})">×</div></div>`;
+                        previewDiv.classList.remove('hidden');
+                    }
+                    lucide.createIcons();
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeDropoffImage(index) {
+            dropoffPhotos[index] = null;
+            const fileInput = document.getElementById(`dropoffPhoto${index + 1}`);
+            if (fileInput) fileInput.value = '';
+            const previewDiv = document.getElementById(`dropoffPreview${index + 1}`);
+            if (previewDiv) {
+                previewDiv.innerHTML = '';
+                previewDiv.classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function resetDropoffPhotos() {
+            for (let i = 0; i < 2; i++) {
+                removeDropoffImage(i);
+                dropoffPhotos[i] = null;
+            }
+        }
+
+        // ========== SUBMIT FORMS ==========
+
+        document.getElementById('snapThrowForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const submitBtn = e.submitter;
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i data-lucide="loader-circle" class="w-5 h-5 animate-spin"></i> Submitting...';
+            lucide.createIcons();
+
+            try {
+                if (!(await canSubmitSnap())) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                    lucide.createIcons();
+                    return;
+                }
+
+                const itemType = document.getElementById('itemType').value;
+
+                if (!snapPhotos[0] || !snapPhotos[1]) {
+                    document.getElementById('snapPhotoError')?.classList.remove('hidden');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                    lucide.createIcons();
+                    return;
+                }
+                document.getElementById('snapPhotoError')?.classList.add('hidden');
+
+                const photo1Base64 = await fileToBase64(snapPhotos[0]);
+                const photo2Base64 = await fileToBase64(snapPhotos[1]);
+                const user = getLoggedInUser();
+                const token = localStorage.getItem('token');
+
+                const response = await fetch('/api/recycling/entry', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        user_id: user.id,
+                        entry_type: 'snapthrow',
+                        item_type: itemType,
+                        photo_1_url: photo1Base64,
+                        photo_2_url: photo2Base64,
+                        points_earned: POINTS_PER_SNAP
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast(`✅ Snap submitted successfully! Pending verification.`, 'success');
+
+                    document.getElementById('snapThrowForm').reset();
+                    for (let i = 0; i < 2; i++) removeSnapImage(i);
+                    snapPhotos = [null, null];
+
+                    await loadSubmissions();
+                    await updateStats();
+                    await updateRemainingDisplay();
+
+                    if (typeof updateSidebarUserPoints === 'function') {
+                        updateSidebarUserPoints();
+                    }
+
+                    goToStep('method');
+                    selectedMethod = null;
+                    const continueBtn = document.getElementById('continueBtn');
+                    if (continueBtn) {
+                        continueBtn.disabled = true;
+                        continueBtn.classList.add('bg-gray-300', 'text-gray-500');
+                        continueBtn.classList.remove('bg-[#057A55]', 'text-white');
+                    }
+                    document.getElementById('methodSnapThrow')?.classList.remove('selected');
+                    document.getElementById('methodDropoff')?.classList.remove('selected');
+                } else {
+                    showToast(result.message || "Failed to submit", "error");
+                }
+            } catch (error) {
+                console.error("Submission error:", error);
+                showToast("An error occurred. Please try again.", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+                lucide.createIcons();
+            }
+        });
+
+        // ========== DROP OFF FORM - UPDATED WITHOUT ITEMS DESCRIPTION ==========
+        document.getElementById('dropoffForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const submitBtn = e.submitter;
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i data-lucide="loader-circle" class="w-5 h-5 animate-spin"></i> Submitting...';
+            lucide.createIcons();
+
+            try {
+                const location = document.getElementById('dropoffCounterLocation').value;
+
+                // Validate location
+                if (!location) {
+                    showToast('Please select a drop-off location.', 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                    lucide.createIcons();
+                    return;
+                }
+
+                // Check if at least 1 photo is uploaded
+                if (!dropoffPhotos[0]) {
+                    document.getElementById('dropoffPhotoError')?.classList.remove('hidden');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                    lucide.createIcons();
+                    return;
+                }
+                document.getElementById('dropoffPhotoError')?.classList.add('hidden');
+
+                // Convert photos to base64
+                const photo1Base64 = await fileToBase64(dropoffPhotos[0]);
+                let photo2Base64 = null;
+                if (dropoffPhotos[1]) {
+                    photo2Base64 = await fileToBase64(dropoffPhotos[1]);
+                }
+
+                const user = getLoggedInUser();
+                const token = localStorage.getItem('token');
+
+                console.log('Submitting dropoff request:', {
+                    user_id: user.id,
+                    entry_type: 'dropoff',
+                    dropoff_location: location
+                });
+
+                const response = await fetch('/api/recycling/entry', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        user_id: user.id,
+                        entry_type: 'dropoff',
+                        item_type: 'Drop-off items',
+                        photo_1_url: photo1Base64,
+                        photo_2_url: photo2Base64,
+                        dropoff_location: location,
+                        notes: `Drop-off at ${location}`,
+                        points_earned: 0
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showToast(`🏪 Drop-off request submitted! Staff will verify.`, 'success');
+
+                    // Reset form
+                    document.getElementById('dropoffForm').reset();
+                    resetDropoffPhotos();
+
+                    await loadSubmissions();
+                    await updateStats();
+
+                    if (typeof updateSidebarUserPoints === 'function') {
+                        updateSidebarUserPoints();
+                    }
+
+                    goToStep('method');
+                    selectedMethod = null;
+                    const continueBtn = document.getElementById('continueBtn');
+                    if (continueBtn) {
+                        continueBtn.disabled = true;
+                        continueBtn.classList.add('bg-gray-300', 'text-gray-500');
+                        continueBtn.classList.remove('bg-[#057A55]', 'text-white');
+                    }
+                    document.getElementById('methodSnapThrow')?.classList.remove('selected');
+                    document.getElementById('methodDropoff')?.classList.remove('selected');
+                } else {
+                    showToast(result.message || "Failed to submit drop-off request.", "error");
+                }
+            } catch (error) {
+                console.error("Drop-off submission error:", error);
+                showToast("An error occurred. Please try again.", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+                lucide.createIcons();
+            }
+        });
+
+        // ========== RENDER SUBMISSIONS ==========
+
+        function renderSubmissions() {
+            let filtered = [...submissions];
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(s => s.status === currentFilter);
+            }
+
+            const container = document.getElementById('submissionsList');
+            const emptyState = document.getElementById('emptyState');
+
+            if (!container) return;
+
+            if (filtered.length === 0) {
+                container.innerHTML = '';
+                if (emptyState) emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            if (emptyState) emptyState.classList.add('hidden');
+
+            container.innerHTML = filtered.map(sub => {
+                const photo1 = sub.photo_1_url || '';
+                const photo2 = sub.photo_2_url || '';
+
+                return `
+                    <div class="submission-card bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
+                        <div class="flex flex-col md:flex-row justify-between gap-4">
+                            <div class="flex gap-4">
+                                <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center">
+                                    <i data-lucide="${sub.entry_type === 'snapthrow' ? 'camera' : 'building-2'}" class="w-8 h-8 text-[#057A55]"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h4 class="font-bold text-gray-800">#${sub.recycling_entry_id}</h4>
+                                        <span class="text-xs bg-gray-100 px-2 py-0.5 rounded-full">${sub.entry_type === 'snapthrow' ? 'Snap & Throw' : 'Drop Off'}</span>
+                                        ${getStatusBadge(sub.status)}
+                                    </div>
+                                    <div class="mt-2 flex flex-wrap gap-3 text-xs text-gray-500">
+                                        <span>📦 ${sub.item_type || '—'}</span>
+                                        <span>📍 ${sub.dropoff_location || 'Counter'}</span>
+                                        ${sub.points_earned > 0 ? `<span class="font-bold text-[#057A55]">⭐ ${sub.points_earned} pts</span>` : '<span>⭐ Points pending</span>'}
+                                        <span>📅 ${formatDate(sub.created_at)}</span>
+                                    </div>
+                                    ${sub.notes ? `<p class="text-xs text-gray-500 mt-2">📝 ${sub.notes}</p>` : ''}
+                                    ${sub.verified_by ? `<p class="text-xs text-green-600 mt-1">✅ Verified by Admin</p>` : ''}
+                                    <div class="flex gap-2 mt-3">
+                                        ${photo1 ? `<img src="${photo1}" class="w-16 h-16 object-cover rounded-lg cursor-pointer" onclick="viewPhoto('${photo1}')" onerror="this.src='https://placehold.co/100x100?text=No+Image'">` : ''}
+                                        ${photo2 ? `<img src="${photo2}" class="w-16 h-16 object-cover rounded-lg cursor-pointer" onclick="viewPhoto('${photo2}')" onerror="this.src='https://placehold.co/100x100?text=No+Image'">` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                            ${sub.status === 'verified' ? `
+                                <div class="text-right">
+                                    <span class="text-2xl font-bold text-[#057A55]">+${sub.points_earned}</span>
+                                    <p class="text-[10px] text-gray-400">points earned</p>
+                                </div>
+                            ` : sub.status === 'rejected' ? `
+                                <div class="text-right">
+                                    <span class="text-sm font-bold text-red-500">No points</span>
+                                    <p class="text-[10px] text-gray-400">resubmit required</p>
+                                </div>
+                            ` : `
+                                <div class="text-right">
+                                    <span class="text-sm font-bold text-yellow-500">Pending</span>
+                                    <p class="text-[10px] text-gray-400">awaiting review</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'pending': '<span class="status-badge-pending text-[10px] font-bold px-2 py-0.5 rounded-full">⏳ Pending</span>',
+                'verified': '<span class="status-badge-verified text-[10px] font-bold px-2 py-0.5 rounded-full">✅ Verified</span>',
+                'rejected': '<span class="status-badge-rejected text-[10px] font-bold px-2 py-0.5 rounded-full">❌ Rejected</span>'
+            };
+            return badges[status] || badges['pending'];
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '—';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-MY', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function viewPhoto(photoUrl) {
+            window.open(photoUrl, '_blank');
+        }
+
+        // ========== FILTER FUNCTIONALITY ==========
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('active', 'bg-[#057A55]', 'text-white');
+                    b.classList.add('bg-white', 'text-gray-600', 'border', 'border-gray-200');
+                });
+                this.classList.add('active', 'bg-[#057A55]', 'text-white');
+                this.classList.remove('bg-white', 'text-gray-600', 'border-gray-200');
+                currentFilter = this.dataset.filter;
+                renderSubmissions();
+                lucide.createIcons();
+            });
+        });
+
+        // ========== UTILITY FUNCTIONS ==========
+
+        function showToast(message, type) {
+            const toastDiv = document.createElement('div');
+            toastDiv.className = `fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm toast-notify ${type === 'success' ? 'bg-[#057A55]' : type === 'info' ? 'bg-blue-600' : 'bg-red-500'}`;
+            toastDiv.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'info'}" class="w-5 h-5"></i> ${message}`;
+            document.body.appendChild(toastDiv);
+            lucide.createIcons();
+            setTimeout(() => toastDiv.remove(), 3000);
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('loggedInUser');
+                localStorage.removeItem('userRole');
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</body>
+
+</html>

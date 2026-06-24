@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | Collector Settings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #A7F3D0 0%, #F8FAFC 50%, #A7F3D0 100%);
+            min-height: 100vh;
+        }
+
+        .nav-item {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            background: #EBF5F1;
+            color: #057A55;
+            font-weight: 600;
+        }
+
+        .nav-item:not(.active):hover {
+            background: #F9FAFB;
+            color: #1F2937;
+        }
+
+        .btn-clickable {
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-clickable:active {
+            transform: scale(0.97);
+        }
+
+        .toast-notify {
+            animation: slideInRight 0.3s ease forwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .setting-card {
+            transition: all 0.2s ease;
+        }
+
+        .setting-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -10px rgba(0, 0, 0, 0.12);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex">
+
+    <!-- SIDEBAR - Collector Portal -->
+    <aside
+        class="w-64 bg-white/95 backdrop-blur-sm border-r border-gray-100 flex flex-col p-6 hidden md:flex fixed h-full shadow-sm z-10">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-[#057A55] rounded-lg flex items-center justify-center shadow-md">
+                <i data-lucide="leaf" class="text-white w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-800 leading-none">RecycleMate</h1>
+                <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Collector Portal</span>
+            </div>
+        </div>
+
+        <nav class="space-y-1 flex-1">
+            <a href="collector_pickup.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="truck" class="w-5 h-5"></i> My Pickups
+            </a>
+            <a href="collector_setting.html"
+                class="nav-item active flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium bg-[#EBF5F1] text-[#057A55]">
+                <i data-lucide="settings" class="w-5 h-5"></i> Settings
+            </a>
+        </nav>
+
+        <div class="mt-auto space-y-4">
+            <div class="flex items-center gap-3 px-4 py-3 bg-gray-50 rounded-xl" id="collectorInfo">
+                <div class="w-10 h-10 rounded-full bg-[#057A55] text-white flex items-center justify-center text-sm font-bold shadow-sm"
+                    id="collectorAvatar">
+                    C
+                </div>
+                <div class="min-w-0">
+                    <p id="sidebarUserName" class="text-sm font-bold text-gray-800 truncate">Loading...</p>
+                    <p id="sidebarUserRole" class="text-[10px] text-gray-400">Collector</p>
+                </div>
+            </div>
+            <button onclick="handleLogout()"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-red-500 transition w-full text-left font-medium rounded-xl hover:bg-red-50">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 md:ml-64 p-4 md:p-8 min-w-0">
+        <div class="mb-8">
+            <p class="text-[#057A55] font-bold text-xs uppercase tracking-widest mb-1">Collector Account</p>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Account <span
+                    class="text-[#057A55]">Settings</span></h2>
+            <p class="text-gray-500 text-sm mt-2 max-w-2xl">Manage your collector profile, password, and account
+                information.</p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+            <div class="setting-card bg-white/90 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-green-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-[#057A55]"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Access Level</p>
+                        <h3 class="text-xl font-bold text-gray-800">Collector</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="setting-card bg-white/90 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="truck" class="w-5 h-5 text-blue-600"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs text-gray-400 font-medium">Vehicle</p>
+                        <h3 class="text-xl font-bold text-gray-800 truncate" id="summaryVehicle">-</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="setting-card bg-white/90 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-amber-100 rounded-full flex items-center justify-center">
+                        <i data-lucide="circle-check" class="w-5 h-5 text-amber-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Account Status</p>
+                        <h3 class="text-xl font-bold text-gray-800" id="summaryStatus">Active</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-8 max-w-5xl">
+            <!-- Collector Profile -->
+            <section class="bg-white/90 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-gray-100 flex items-center justify-between">
+                    <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                        <i data-lucide="user-cog" class="w-5 h-5 text-[#057A55]"></i> Collector Profile
+                    </h3>
+                    <span class="text-xs bg-green-50 text-[#057A55] px-3 py-1 rounded-full font-bold">Editable</span>
+                </div>
+                <form id="profileForm" class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Full Name</label>
+                            <input type="text" id="collectorName" placeholder="Collector name"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Email Address</label>
+                            <input type="email" id="collectorEmail" placeholder="collector@example.com"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Phone Number</label>
+                            <input type="tel" id="collectorPhone" placeholder="+60 12 345 6789"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Role</label>
+                            <input type="text" value="Collector" disabled
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-gray-400 outline-none text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="text-sm font-semibold text-gray-700">Address</label>
+                            <textarea id="collectorAddress" rows="2" placeholder="Street address"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm resize-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">State</label>
+                            <input type="text" id="collectorState" placeholder="e.g., Negeri Sembilan"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">City</label>
+                            <input type="text" id="collectorCity" placeholder="e.g., Seremban"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Area</label>
+                            <input type="text" id="collectorArea" placeholder="e.g., Seremban 2"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                        </div>
+                    </div>
+                    <div class="flex justify-end mt-5">
+                        <button type="submit"
+                            class="px-5 py-2.5 bg-[#057A55] text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-md hover:bg-[#046c4e] transition btn-clickable">
+                            <i data-lucide="save" class="w-4 h-4"></i> Save Profile
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Vehicle Information -->
+            <section class="bg-white/90 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-gray-100 flex items-center justify-between">
+                    <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                        <i data-lucide="truck" class="w-5 h-5 text-[#057A55]"></i> Vehicle Information
+                    </h3>
+                    <span class="text-xs bg-blue-50 text-blue-600 px-3 py-1 rounded-full font-bold">Collector only</span>
+                </div>
+                <form id="vehicleForm" class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Vehicle Number</label>
+                            <input type="text" id="vehicleNumber" maxlength="10" placeholder="e.g., NBL2026"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm uppercase">
+                            <p class="text-[10px] text-gray-400 mt-1">Maximum 10 characters.</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-semibold text-gray-700">Vehicle Type</label>
+                            <select id="vehicleType"
+                                class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm bg-white">
+                                <option value="">Select vehicle type</option>
+                                <option value="Van">Van</option>
+                                <option value="Lorry">Lorry</option>
+                                <option value="Motorcycle">Motorcycle</option>
+                                <option value="Pickup Truck">Pickup Truck</option>
+                                <option value="Car">Car</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end mt-5">
+                        <button type="submit"
+                            class="px-5 py-2.5 bg-[#057A55] text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-md hover:bg-[#046c4e] transition btn-clickable">
+                            <i data-lucide="save" class="w-4 h-4"></i> Save Vehicle
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- System Information -->
+            <section class="bg-white/90 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-10">
+                <div class="p-5 border-b border-gray-100">
+                    <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                        <i data-lucide="info" class="w-5 h-5 text-[#057A55]"></i> System Information
+                    </h3>
+                </div>
+                <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div class="bg-gray-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-gray-400 font-medium">System Name</span>
+                        <span class="font-bold text-gray-700">RecycleMate</span>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-gray-400 font-medium">Version</span>
+                        <span class="font-bold text-gray-700">1.0</span>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-gray-400 font-medium">Portal</span>
+                        <span class="font-bold text-gray-700">Collector</span>
+                    </div>
+                    <div class="bg-gray-50 rounded-xl p-4 flex justify-between items-center">
+                        <span class="text-gray-400 font-medium">Last Updated</span>
+                        <span class="font-bold text-gray-700" id="lastUpdatedText">-</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="auth.js"></script>
+    <script>
+        const COLLECTOR_SETTINGS_KEY = 'recycleMateCollectorSettings';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof requireAuth === 'function' && !requireAuth()) return;
+
+            if (typeof setupSessionMonitor === 'function') {
+                setupSessionMonitor();
+            }
+
+            if (typeof requireRole === 'function' && !requireRole(['collector'])) return;
+
+            if (typeof displayUserInfo === 'function') {
+                displayUserInfo();
+            } else {
+                displayCollectorInfoFallback();
+            }
+
+            initSettingsPage();
+        });
+
+        function getLoggedUserSafe() {
+            try {
+                if (typeof getLoggedInUser === 'function') return getLoggedInUser() || {};
+                return JSON.parse(localStorage.getItem('loggedInUser') || '{}');
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function displayCollectorInfoFallback() {
+            const user = getLoggedUserSafe();
+            const name = user.name || user.full_name || 'Collector';
+            const role = user.role || 'Collector';
+
+            document.getElementById('sidebarUserName').textContent = name;
+            document.getElementById('sidebarUserRole').textContent = role;
+            document.getElementById('collectorAvatar').textContent = makeAvatar(name);
+        }
+
+        function makeAvatar(name) {
+            return String(name || 'C')
+                .split(' ')
+                .filter(Boolean)
+                .map(part => part[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase() || 'C';
+        }
+
+        function initSettingsPage() {
+            lucide.createIcons();
+            loadSettings();
+            setupFormEvents();
+        }
+
+        function getSavedSettings() {
+            try {
+                return JSON.parse(localStorage.getItem(COLLECTOR_SETTINGS_KEY) || '{}');
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function saveSettings(settings) {
+            localStorage.setItem(COLLECTOR_SETTINGS_KEY, JSON.stringify(settings));
+        }
+
+        function loadSettings() {
+            const user = getLoggedUserSafe();
+            const settings = getSavedSettings();
+
+            const name = settings.name || user.full_name || user.name || 'Collector';
+            const email = settings.email || user.email || '';
+            const phone = settings.phone || user.phone_no || user.phone || '';
+            const address = settings.address || user.address || '';
+            const state = settings.state || user.state || '';
+            const city = settings.city || user.city || '';
+            const area = settings.area || user.area || '';
+            const vehicleNo = settings.vehicleNo || user.vehicle_no || user.vehicleNumber || '';
+            const vehicleType = settings.vehicleType || user.vehicle_type || user.vehicleType || '';
+            const status = user.status || settings.status || 'Active';
+
+            document.getElementById('collectorName').value = name;
+            document.getElementById('collectorEmail').value = email;
+            document.getElementById('collectorPhone').value = phone;
+            document.getElementById('collectorAddress').value = address;
+            document.getElementById('collectorState').value = state;
+            document.getElementById('collectorCity').value = city;
+            document.getElementById('collectorArea').value = area;
+            document.getElementById('vehicleNumber').value = vehicleNo;
+            document.getElementById('vehicleType').value = vehicleType;
+            document.getElementById('summaryVehicle').textContent = vehicleType || vehicleNo ? `${vehicleType || 'Vehicle'} ${vehicleNo || ''}`.trim() : '-';
+            document.getElementById('summaryStatus').textContent = status;
+            document.getElementById('lastUpdatedText').textContent = new Date().toLocaleDateString('en-MY', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+
+            document.getElementById('sidebarUserName').textContent = name;
+            document.getElementById('sidebarUserRole').textContent = 'Collector';
+            document.getElementById('collectorAvatar').textContent = makeAvatar(name);
+        }
+
+        function setupFormEvents() {
+            document.getElementById('profileForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const settings = getSavedSettings();
+                settings.name = document.getElementById('collectorName').value.trim();
+                settings.email = document.getElementById('collectorEmail').value.trim();
+                settings.phone = document.getElementById('collectorPhone').value.trim();
+                settings.address = document.getElementById('collectorAddress').value.trim();
+                settings.state = document.getElementById('collectorState').value.trim();
+                settings.city = document.getElementById('collectorCity').value.trim();
+                settings.area = document.getElementById('collectorArea').value.trim();
+
+                if (!settings.name || !settings.email || !settings.phone || !settings.address || !settings.state || !settings.city || !settings.area) {
+                    showToast('Please fill in name, email, phone, address, state, city, and area.', 'error');
+                    return;
+                }
+
+                saveSettings(settings);
+                loadSettings();
+                showToast('Profile saved locally. Connect backend API to save into database.', 'success');
+            });
+
+            document.getElementById('vehicleForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const settings = getSavedSettings();
+                settings.vehicleNo = document.getElementById('vehicleNumber').value.trim().toUpperCase();
+                settings.vehicleType = document.getElementById('vehicleType').value;
+
+                if (settings.vehicleNo.length > 10) {
+                    showToast('Vehicle number must be 10 characters or less.', 'error');
+                    return;
+                }
+
+                saveSettings(settings);
+                loadSettings();
+                showToast('Vehicle information saved locally. Connect backend API to save into database.', 'success');
+            });
+
+        }
+
+        function showToast(message, type = 'success') {
+            const toastDiv = document.createElement('div');
+            toastDiv.className = `fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm toast-notify ${type === 'success' ? 'bg-[#057A55]' : type === 'info' ? 'bg-blue-600' : 'bg-red-500'}`;
+            toastDiv.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : type === 'info' ? 'info' : 'alert-circle'}" class="w-5 h-5"></i> ${escapeHtml(message)}`;
+            document.body.appendChild(toastDiv);
+            lucide.createIcons();
+            setTimeout(() => toastDiv.remove(), 2800);
+        }
+
+        function escapeHtml(value) {
+            if (value === null || value === undefined) return '';
+            return String(value).replace(/[&<>"']/g, function (m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[m];
+            });
+        }
+
+        window.handleLogout = () => {
+            if (confirm('Logout from Collector Portal?')) {
+                if (typeof logout === 'function') {
+                    logout();
+                } else {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('loggedInUser');
+                    localStorage.removeItem('userRole');
+                    window.location.href = 'login.html';
+                }
+            }
+        };
+    </script>
+</body>
+
+</html>

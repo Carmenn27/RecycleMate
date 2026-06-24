@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+        }
+
+        .progress-ring {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .category-card {
+            transition: all 0.2s ease;
+        }
+
+        .category-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        .banner-bg {
+            background-image: url(images/dashboard4.jpg);
+            background-size: cover;
+            background-position: center;
+        }
+
+        .chart-container {
+            transition: all 0.3s ease;
+        }
+
+        #recyclingTrendsChart {
+            max-height: 220px;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-[#A7F3D0] via-[#F8FAFC] to-[#A7F3D0] min-h-screen flex">
+
+    <!-- Sidebar Navigation -->
+    <aside
+        class="w-64 bg-white/95 backdrop-blur-sm border-r border-gray-100 flex flex-col p-6 hidden md:flex fixed h-full shadow-sm z-10">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-[#057A55] rounded-lg flex items-center justify-center shadow-md">
+                <i data-lucide="leaf" class="text-white w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-800 leading-none">RecycleMate</h1>
+                <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Green Member</span>
+            </div>
+        </div>
+
+        <nav class="space-y-1 flex-1">
+            <a href="dashboard.html"
+                class="flex items-center gap-3 px-4 py-3 bg-[#EBF5F1] text-[#057A55] rounded-xl font-semibold transition">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i> Dashboard
+            </a>
+            <a href="schedule.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="calendar-range" class="w-5 h-5"></i> Pickup Scheduler
+            </a>
+            <a href="recyclecategory.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="trash-2" class="w-5 h-5"></i> Waste Categories
+            </a>
+            <a href="reward.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="award" class="w-5 h-5"></i> Rewards
+            </a>
+            <a href="history.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="history" class="w-5 h-5"></i> History
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="settings" class="w-5 h-5"></i> Settings
+            </a>
+        </nav>
+
+        <div class="px-2 mb-6 pb-4 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                    <span id="sidebarUserInitial">U</span>
+                </div>
+                <div>
+                    <p id="sidebarUserName" class="font-bold text-gray-800 text-sm">Loading...</p>
+                    <p class="text-[9px] text-green-600">⭐ <span id="sidebarUserPoints">0</span> pts</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto space-y-4">
+            <a href="recyclingentry.html"
+                class="w-full bg-[#057A55] text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-green-100 hover:bg-[#046c4e] transition">
+                <i data-lucide="camera" class="w-5 h-5"></i> Capture Proof
+            </a>
+            <button onclick="logout()"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-red-500 transition w-full">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 md:ml-64 p-4 md:p-10 overflow-y-auto">
+
+        <!-- Banner with System Description -->
+        <div class="rounded-3xl p-8 mb-8 text-white shadow-lg relative overflow-hidden banner-bg">
+            <div class="absolute inset-0 bg-black/40"></div>
+            <div class="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i data-lucide="leaf" class="w-7 h-7"></i>
+                        <span class="text-lg font-bold">RecycleMate</span>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2">Your Zero-Waste Journey Starts Here</h2>
+                    <p class="text-green-100 text-sm leading-relaxed max-w-xl">Track your impact, earn premium rewards
+                        and save money with every kilogram saved from the kitchen. We recycle 6 categories including
+                        Paper, Plastics, Metals, Electronics, Appliances, and Furniture.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards Row -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div
+                class="bg-white rounded-[32px] p-6 border-b-4 border-green-600 shadow-sm flex justify-between items-center">
+                <div>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Total Recycled</p>
+                    <h3 id="totalRecycledValue" class="text-3xl font-black text-gray-800">0.00 <span
+                            class="text-base font-normal">kg</span>
+                    </h3>
+                    <p id="totalRecycledSubtext" class="text-[10px] font-bold text-green-600 mt-1">Pickup + Drop-off kg
+                    </p>
+                </div>
+                <div class="w-12 h-12 bg-green-50 rounded-2xl flex items-center justify-center">
+                    <i data-lucide="scale" class="w-6 h-6 text-green-700"></i>
+                </div>
+            </div>
+
+            <div
+                class="bg-white rounded-[32px] p-6 border-b-4 border-blue-600 shadow-sm flex justify-between items-center">
+                <div>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Total Points Earned
+                    </p>
+                    <h3 id="totalPointsValue" class="text-3xl font-black text-gray-800">0 <span
+                            class="text-base font-normal">pts</span>
+                    </h3>
+                    <p id="pointsTierText" class="text-[10px] font-bold text-blue-600 mt-1">⭐ Current Balance</p>
+                </div>
+                <div class="w-12 h-12 bg-blue-50 rounded-2xl flex items-center justify-center">
+                    <i data-lucide="star" class="w-6 h-6 text-blue-700"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-[32px] p-6 border-b-4 border-amber-500 shadow-sm">
+                <div class="flex justify-between items-start mb-3">
+                    <div>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Total Submissions</p>
+                        <h3 id="totalSubmissionsValue" class="text-2xl font-black text-gray-800">0</h3>
+                    </div>
+                    <i data-lucide="trending-up" class="w-5 h-5 text-green-500"></i>
+                </div>
+                <div class="space-y-3 mt-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i data-lucide="truck" class="w-3 h-3 text-green-600"></i>
+                            </div>
+                            <span class="text-xs font-medium text-gray-600">Pickup Requests</span>
+                        </div>
+                        <span id="pickupRequestsCount" class="text-sm font-bold text-gray-800">0</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i data-lucide="camera" class="w-3 h-3 text-blue-600"></i>
+                            </div>
+                            <span class="text-xs font-medium text-gray-600">Snap & Throw / Drop-Off</span>
+                        </div>
+                        <span id="proofSubmissionsCount" class="text-sm font-bold text-gray-800">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Scorecard Section with 6 Categories -->
+        <div class="mb-10">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">Monthly Scorecard</h2>
+                    <p class="text-sm text-gray-400">Detailed breakdown of recycling performance by stream</p>
+                </div>
+                <div class="bg-gray-100 p-1 rounded-xl flex gap-1">
+                    <button id="currentMonthBtn"
+                        class="px-4 py-1.5 bg-white text-gray-800 text-xs font-bold rounded-lg shadow-sm">Current
+                        Month</button>
+                    <button id="past6MonthsBtn" class="px-4 py-1.5 text-gray-400 text-xs font-bold">Past 6
+                        Months</button>
+                    <button id="allTimeBtn" class="px-4 py-1.5 text-gray-400 text-xs font-bold">All Time</button>
+                </div>
+            </div>
+
+            <!-- 6 Categories Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 mb-8">
+                <!-- Paper -->
+                <div
+                    class="category-card bg-white p-5 rounded-2xl text-center shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="file-text" class="w-6 h-6 text-blue-700"></i>
+                    </div>
+                    <p class="text-xs font-bold text-gray-800 mb-1">Paper</p>
+                    <div class="relative w-16 h-16 mx-auto my-2">
+                        <svg class="w-full h-full">
+                            <circle cx="32" cy="32" r="28" stroke="#E5E7EB" stroke-width="5" fill="transparent" />
+                            <circle cx="32" cy="32" r="28" stroke="#3B82F6" stroke-width="5" fill="transparent"
+                                stroke-dasharray="176" stroke-dashoffset="44" class="progress-ring" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center"><span
+                                class="text-xs font-black">75%</span></div>
+                    </div>
+                    <p class="text-sm font-bold text-gray-800">3.8 kg</p>
+                    <span
+                        class="text-[9px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full mt-1 inline-block">76
+                        pts</span>
+                </div>
+
+                <!-- Plastics -->
+                <div
+                    class="category-card bg-white p-5 rounded-2xl text-center shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="droplets" class="w-6 h-6 text-orange-700"></i>
+                    </div>
+                    <p class="text-xs font-bold text-gray-800 mb-1">Plastics</p>
+                    <div class="relative w-16 h-16 mx-auto my-2">
+                        <svg class="w-full h-full">
+                            <circle cx="32" cy="32" r="28" stroke="#E5E7EB" stroke-width="5" fill="transparent" />
+                            <circle cx="32" cy="32" r="28" stroke="#F97316" stroke-width="5" fill="transparent"
+                                stroke-dasharray="176" stroke-dashoffset="105" class="progress-ring" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center"><span
+                                class="text-xs font-black">40%</span></div>
+                    </div>
+                    <p class="text-sm font-bold text-gray-800">2.1 kg</p>
+                    <span
+                        class="text-[9px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full mt-1 inline-block">74
+                        pts</span>
+                </div>
+
+                <!-- Metals -->
+                <div
+                    class="category-card bg-white p-5 rounded-2xl text-center shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="beer" class="w-6 h-6 text-amber-700"></i>
+                    </div>
+                    <p class="text-xs font-bold text-gray-800 mb-1">Metals</p>
+                    <div class="relative w-16 h-16 mx-auto my-2">
+                        <svg class="w-full h-full">
+                            <circle cx="32" cy="32" r="28" stroke="#E5E7EB" stroke-width="5" fill="transparent" />
+                            <circle cx="32" cy="32" r="28" stroke="#D97706" stroke-width="5" fill="transparent"
+                                stroke-dasharray="176" stroke-dashoffset="7" class="progress-ring" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center"><span
+                                class="text-xs font-black">96%</span></div>
+                    </div>
+                    <p class="text-sm font-bold text-gray-800">1.2 kg</p>
+                    <span
+                        class="text-[9px] font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full mt-1 inline-block">60
+                        pts</span>
+                </div>
+
+                <!-- Electronics -->
+                <div
+                    class="category-card bg-white p-5 rounded-2xl text-center shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="smartphone" class="w-6 h-6 text-purple-700"></i>
+                    </div>
+                    <p class="text-xs font-bold text-gray-800 mb-1">Electronics</p>
+                    <div class="relative w-16 h-16 mx-auto my-2">
+                        <svg class="w-full h-full">
+                            <circle cx="32" cy="32" r="28" stroke="#E5E7EB" stroke-width="5" fill="transparent" />
+                            <circle cx="32" cy="32" r="28" stroke="#8B5CF6" stroke-width="5" fill="transparent"
+                                stroke-dasharray="176" stroke-dashoffset="141" class="progress-ring" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center"><span
+                                class="text-xs font-black">20%</span></div>
+                    </div>
+                    <p class="text-sm font-bold text-gray-800">0.5 kg</p>
+                    <span
+                        class="text-[9px] font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full mt-1 inline-block">40
+                        pts</span>
+                </div>
+
+                <!-- Appliances -->
+                <div
+                    class="category-card bg-white p-5 rounded-2xl text-center shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="refrigerator" class="w-6 h-6 text-red-700"></i>
+                    </div>
+                    <p class="text-xs font-bold text-gray-800 mb-1">Appliances</p>
+                    <div class="relative w-16 h-16 mx-auto my-2">
+                        <svg class="w-full h-full">
+                            <circle cx="32" cy="32" r="28" stroke="#E5E7EB" stroke-width="5" fill="transparent" />
+                            <circle cx="32" cy="32" r="28" stroke="#EF4444" stroke-width="5" fill="transparent"
+                                stroke-dasharray="176" stroke-dashoffset="132" class="progress-ring" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center"><span
+                                class="text-xs font-black">25%</span></div>
+                    </div>
+                    <p class="text-sm font-bold text-gray-800">8.2 kg</p>
+                    <span
+                        class="text-[9px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-full mt-1 inline-block">82
+                        pts</span>
+                </div>
+
+                <!-- Furniture -->
+                <div
+                    class="category-card bg-white p-5 rounded-2xl text-center shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <div class="w-12 h-12 bg-teal-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="armchair" class="w-6 h-6 text-teal-700"></i>
+                    </div>
+                    <p class="text-xs font-bold text-gray-800 mb-1">Furniture</p>
+                    <div class="relative w-16 h-16 mx-auto my-2">
+                        <svg class="w-full h-full">
+                            <circle cx="32" cy="32" r="28" stroke="#E5E7EB" stroke-width="5" fill="transparent" />
+                            <circle cx="32" cy="32" r="28" stroke="#14B8A6" stroke-width="5" fill="transparent"
+                                stroke-dasharray="176" stroke-dashoffset="123" class="progress-ring" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center"><span
+                                class="text-xs font-black">30%</span></div>
+                    </div>
+                    <p class="text-sm font-bold text-gray-800">9.0 kg</p>
+                    <span
+                        class="text-[9px] font-bold text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full mt-1 inline-block">90
+                        pts</span>
+                </div>
+            </div>
+
+            <!-- Chart Section (wider width, lower height) -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 chart-container">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-gray-800 flex items-center gap-2 text-base">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#057A55]"></i>
+                        Recycling Trends
+                    </h3>
+                </div>
+                <div class="w-full">
+                    <canvas id="recyclingTrendsChart" height="260" style="max-height: 260px; width: 100%;"></canvas>
+                </div>
+                <div class="mt-3 text-center text-[10px] text-gray-400" id="chartDateRange">Showing data for current
+                    month</div>
+            </div>
+        </div>
+
+        <!-- Estimated Items Guide -->
+        <div class="bg-gradient-to-r from-[#057A55] to-[#0A9C7A] rounded-3xl p-8 text-white shadow-lg">
+            <div class="flex items-center gap-3 mb-4">
+                <i data-lucide="scale" class="w-7 h-7"></i>
+                <h2 class="text-2xl font-bold">Estimated Items Guide</h2>
+            </div>
+            <p class="text-green-100 text-sm mb-6">How much weight do your recyclables add up to? Use this guide to
+                estimate before scheduling a pickup.</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4">
+                    <div class="flex items-center gap-2 mb-2"><i data-lucide="file-text" class="w-5 h-5"></i><span
+                            class="font-bold text-sm">Paper & Cardboard</span></div>
+                    <p class="text-xs text-green-100">~50 newspapers = 5kg</p>
+                    <p class="text-xs text-green-100">~20 magazines = 3kg</p>
+                    <p class="text-xs text-green-100">~30 cardboard boxes = 5kg</p>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4">
+                    <div class="flex items-center gap-2 mb-2"><i data-lucide="droplets" class="w-5 h-5"></i><span
+                            class="font-bold text-sm">Plastics</span></div>
+                    <p class="text-xs text-green-100">~60 plastic bottles = 5kg</p>
+                    <p class="text-xs text-green-100">~40 detergent jugs = 5kg</p>
+                    <p class="text-xs text-green-100">~100 yogurt cups = 3kg</p>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4">
+                    <div class="flex items-center gap-2 mb-2"><i data-lucide="beer" class="w-5 h-5"></i><span
+                            class="font-bold text-sm">Metals</span></div>
+                    <p class="text-xs text-green-100">~80 aluminum cans = 2kg</p>
+                    <p class="text-xs text-green-100">~20 tin food cans = 3kg</p>
+                    <p class="text-xs text-green-100">~10 steel containers = 5kg</p>
+                </div>
+<div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4">
+                    <div class="flex items-center gap-2 mb-2"><i data-lucide="smartphone" class="w-5 h-5"></i><span
+                            class="font-bold text-sm">Electronics</span></div>
+                    <p class="text-xs text-green-100">~20 phones = 5kg</p>
+                    <p class="text-xs text-green-100">~5 laptops = 5kg</p>
+                    <p class="text-xs text-green-100">~30 chargers = 3kg</p>
+                </div>
+                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4">
+                    <div class="flex items-center gap-2 mb-2"><i data-lucide="refrigerator" class="w-5 h-5"></i><span
+                            class="font-bold text-sm">Appliances</span></div>
+                    <p class="text-xs text-green-100">1 microwave = 10-15kg</p>
+                    <p class="text-xs text-green-100">1 washing machine = 60-80kg</p>
+                    <p class="text-xs text-green-100">1 small fridge = 30-40kg</p>
+                </div>
+            </div>
+            <div class="mt-6 p-4 bg-white/10 rounded-2xl text-center">
+                <p class="text-xs font-bold">💡 Pro Tip: Combine multiple categories to reach the 5kg minimum for free
+                    pickup!</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // =====================================================
+        // DASHBOARD DATABASE CONNECTION
+        // Data source: /api/dashboard/:userId
+        // Correct dashboard logic:
+        // - Total Points Earned = public."user".current_points
+        // - Total KG = completed pickup kg + verified drop-off kg only
+        // - Snap & Throw is counted as a submission, but not included in kg
+        // - Pickup Requests = pickup_request table only
+        // - Snap & Throw / Drop-Off = recycling_entry table only
+        // - Monthly Scorecard category data = pickup_item + verified drop-off by category
+        // - Recycling Trends = pickup + verified drop-off kg by month
+        // =====================================================
+
+        const CATEGORY_ORDER = [
+            'Paper',
+            'Plastics',
+            'Metals',
+            'Electronics',
+            'Appliances',
+            'Furniture'
+        ];
+
+        const CATEGORY_COLORS = ['#3B82F6', '#F97316', '#D97706', '#8B5CF6', '#EF4444', '#14B8A6'];
+
+        let currentChart = null;
+        let dashboardData = null;
+        let activeChartView = 'current';
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (typeof requireAuth === 'function' && !requireAuth()) return;
+
+            if (typeof setupSessionMonitor === 'function') {
+                setupSessionMonitor();
+            }
+
+            if (typeof requireRole === 'function' && !requireRole(['user'])) return;
+
+            if (typeof displayUserInfo === 'function') {
+                await displayUserInfo();
+            }
+
+            if (window.lucide) lucide.createIcons();
+
+            setupChartButtons();
+            await loadDashboardData('current');
+        });
+
+        function getLoggedInUserSafe() {
+            try {
+                return JSON.parse(localStorage.getItem('loggedInUser'));
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function formatNumber(value, decimals = 0) {
+            const num = Number(value || 0);
+            return num.toLocaleString('en-MY', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        function normalizeCategoryName(name) {
+            const text = String(name || '').toLowerCase();
+
+            if (text.includes('paper') || text.includes('cardboard')) return 'Paper';
+            if (text.includes('plastic')) return 'Plastics';
+            if (text.includes('metal') || text.includes('aluminium') || text.includes('aluminum') || text.includes('can')) return 'Metals';
+            if (text.includes('glass')) return 'Others';
+            if (text.includes('electronic') || text.includes('e-waste') || text.includes('ewaste')) return 'Electronics';
+            if (text.includes('appliance')) return 'Appliances';
+            if (text.includes('furniture')) return 'Furniture';
+
+            return 'Others';
+        }
+
+        function createEmptyCategoryMap() {
+            const map = {};
+
+            CATEGORY_ORDER.forEach((category) => {
+                map[category] = {
+                    category_name: category,
+                    pickup_kg: 0,
+                    dropoff_kg: 0,
+                    total_kg: 0,
+                    total_points: 0,
+                    points_per_kg: 0
+                };
+            });
+
+            return map;
+        }
+
+        function normalizeCategories(categories = []) {
+            const map = createEmptyCategoryMap();
+
+            categories.forEach((category) => {
+                const normalizedName = normalizeCategoryName(category.category_name || category.name);
+                if (!map[normalizedName]) return;
+
+                const pickupKg = Number(category.pickup_kg || 0);
+                const dropoffKg = Number(category.dropoff_kg || category.entry_kg || 0);
+
+                // If backend already sends total_kg, use it. Otherwise calculate from pickup + dropoff.
+                const totalKg = category.total_kg !== undefined && category.total_kg !== null
+                    ? Number(category.total_kg || 0)
+                    : pickupKg + dropoffKg;
+
+                const totalPoints = Number(category.total_points || category.points_earned || 0);
+
+                map[normalizedName].pickup_kg += pickupKg;
+                map[normalizedName].dropoff_kg += dropoffKg;
+                map[normalizedName].total_kg += totalKg;
+                map[normalizedName].total_points += totalPoints;
+                map[normalizedName].points_per_kg = Number(category.points_per_kg || map[normalizedName].points_per_kg || 0);
+            });
+
+            return CATEGORY_ORDER.map((categoryName) => ({
+                ...map[categoryName],
+                total_kg: Number(map[categoryName].total_kg.toFixed(2)),
+                pickup_kg: Number(map[categoryName].pickup_kg.toFixed(2)),
+                dropoff_kg: Number(map[categoryName].dropoff_kg.toFixed(2)),
+                total_points: Math.round(map[categoryName].total_points)
+            }));
+        }
+
+        function normalizeMonthly(monthly = []) {
+            return monthly.map((month) => ({
+                month_no: Number(month.month_no || 0),
+                month_label: month.month_label || month.month || '—',
+                total_kg: Number(month.total_kg || 0),
+                total_points: Number(month.total_points || 0)
+            }));
+        }
+
+        async function loadDashboardData(period = activeChartView) {
+            try {
+                const token = localStorage.getItem('token');
+                const user = getLoggedInUserSafe();
+
+                if (!token || !user || !user.id) {
+                    alert('Please login first.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                activeChartView = period;
+
+                const response = await fetch(`/api/dashboard/${user.id}?period=${encodeURIComponent(period)}&t=${Date.now()}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Cache-Control': 'no-cache',
+                        'Pragma': 'no-cache'
+                    },
+                    cache: 'no-store'
+                });
+
+                const result = await response.json();
+                console.log('Dashboard API:', result);
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Cannot load dashboard data.');
+                }
+
+                dashboardData = result;
+                updateDashboardUI(result);
+
+            } catch (error) {
+                console.error('Dashboard load error:', error);
+                alert('Cannot load dashboard data from database. Please check server.js API and login token.');
+            }
+        }
+
+        function updateDashboardUI(data) {
+            const summary = data.summary || {};
+            const user = data.user || {};
+            const normalizedCategories = normalizeCategories(data.categories || []);
+            const normalizedMonthly = normalizeMonthly(data.monthly || []);
+
+            updateSidebarUser(user);
+            updateBannerStats(summary);
+            updateSummaryCards(summary, user);
+            updateCategoryCards(normalizedCategories);
+            updateChart(activeChartView, normalizedCategories, normalizedMonthly);
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function updateSidebarUser(user) {
+            if (!user) return;
+
+            const storedUser = getLoggedInUserSafe() || {};
+            const name = user.name || user.full_name || storedUser.name || storedUser.full_name || 'User';
+            const currentPoints = Number(user.current_points || 0);
+
+            localStorage.setItem('loggedInUser', JSON.stringify({
+                ...storedUser,
+                id: user.id || storedUser.id,
+                name,
+                current_points: currentPoints
+            }));
+
+            const sidebarUserName = document.getElementById('sidebarUserName');
+            const sidebarUserInitial = document.getElementById('sidebarUserInitial');
+            const sidebarUserPoints = document.getElementById('sidebarUserPoints');
+
+            if (sidebarUserName) sidebarUserName.textContent = name;
+            if (sidebarUserInitial) sidebarUserInitial.textContent = name.charAt(0).toUpperCase();
+            if (sidebarUserPoints) sidebarUserPoints.textContent = formatNumber(currentPoints);
+        }
+
+        function updateBannerStats(summary) {
+            summary = summary || {};
+
+            const activeRecyclers = Number(summary.active_recyclers || 0);
+            const treesSaved = Number(summary.trees_saved || 0);
+
+            const activeRecyclersValue = document.getElementById('activeRecyclersValue');
+            const treesSavedValue = document.getElementById('treesSavedValue');
+
+            if (activeRecyclersValue) activeRecyclersValue.textContent = activeRecyclers > 0 ? formatNumber(activeRecyclers) : '—';
+            if (treesSavedValue) treesSavedValue.textContent = formatNumber(treesSaved, 1);
+        }
+
+        function updateSummaryCards(summary, user) {
+            summary = summary || {};
+            user = user || {};
+
+            // KG: pickup + drop-off only. Snap & Throw is excluded from kg.
+            const totalRecycledKg = Number(summary.total_recycled_kg || 0);
+
+            // Points: use user.current_points from public."user" table.
+            const totalPointsFromUserTable = Number(user.current_points || summary.available_points || 0);
+
+            // Pickup Requests: only pickup_request table.
+            const totalPickupRequests = Number(summary.total_pickup_requests || 0);
+
+            // Snap & Throw / Drop-Off: only recycling_entry table.
+            const snapThrowCount = Number(summary.snapthrow_count || 0);
+            const dropoffCount = Number(summary.dropoff_count || 0);
+
+            // Total submissions: all three methods shown in dashboard total.
+            const totalSubmissions = totalPickupRequests + snapThrowCount + dropoffCount;
+
+            const totalRecycledValue = document.getElementById('totalRecycledValue');
+            const totalPointsValue = document.getElementById('totalPointsValue');
+            const totalSubmissionsValue = document.getElementById('totalSubmissionsValue');
+            const pickupRequestsCount = document.getElementById('pickupRequestsCount');
+            const proofSubmissionsCount = document.getElementById('proofSubmissionsCount');
+            const sidebarPoints = document.getElementById('sidebarUserPoints');
+            const totalRecycledSubtext = document.getElementById('totalRecycledSubtext');
+            const pointsTierText = document.getElementById('pointsTierText');
+
+            if (totalRecycledValue) {
+                totalRecycledValue.innerHTML = `${formatNumber(totalRecycledKg, 2)} <span class="text-base font-normal">kg</span>`;
+            }
+
+            if (totalPointsValue) {
+                totalPointsValue.innerHTML = `${formatNumber(totalPointsFromUserTable)} <span class="text-base font-normal">pts</span>`;
+            }
+
+            if (totalSubmissionsValue) totalSubmissionsValue.textContent = formatNumber(totalSubmissions);
+            if (pickupRequestsCount) pickupRequestsCount.textContent = formatNumber(totalPickupRequests);
+            if (proofSubmissionsCount) proofSubmissionsCount.textContent = `${formatNumber(snapThrowCount)} / ${formatNumber(dropoffCount)}`;
+            if (sidebarPoints) sidebarPoints.textContent = formatNumber(totalPointsFromUserTable);
+            if (totalRecycledSubtext) totalRecycledSubtext.textContent = 'Pickup + verified Drop-off kg';
+            if (pointsTierText) pointsTierText.textContent = '⭐ Current Balance';
+        }
+
+        function updateCategoryCards(categories) {
+            const cards = document.querySelectorAll('.category-card');
+            const maxKg = Math.max(...categories.map((category) => Number(category.total_kg || 0)), 1);
+
+            cards.forEach((card, index) => {
+                const category = categories[index] || {
+                    category_name: CATEGORY_ORDER[index] || 'Category',
+                    total_kg: 0,
+                    total_points: 0,
+                    pickup_kg: 0,
+                    dropoff_kg: 0
+                };
+
+                const kg = Number(category.total_kg || 0);
+                const points = Number(category.total_points || 0);
+                const pickupKg = Number(category.pickup_kg || 0);
+                const dropoffKg = Number(category.dropoff_kg || 0);
+                const percent = kg > 0 ? Math.min(100, Math.round((kg / maxKg) * 100)) : 0;
+                const dashOffset = 176 - (176 * percent / 100);
+
+                const nameElement = card.querySelector('p.text-xs.font-bold.text-gray-800');
+                const percentElement = card.querySelector('.absolute span');
+                const kgElement = card.querySelector('p.text-sm.font-bold.text-gray-800');
+                const pointsElement = card.querySelector('span.inline-block');
+                const progressCircle = card.querySelector('circle.progress-ring');
+
+                if (nameElement) nameElement.textContent = category.category_name;
+                if (percentElement) percentElement.textContent = `${percent}%`;
+                if (kgElement) {
+                    kgElement.textContent = `${formatNumber(kg, 2)} kg`;
+                    kgElement.title = `Pickup: ${formatNumber(pickupKg, 2)} kg | Drop-off: ${formatNumber(dropoffKg, 2)} kg`;
+                }
+                if (pointsElement) pointsElement.textContent = `${formatNumber(points)} pts`;
+                if (progressCircle) progressCircle.setAttribute('stroke-dashoffset', String(dashOffset));
+            });
+        }
+
+        function setupChartButtons() {
+            const currentBtn = document.getElementById('currentMonthBtn');
+            const past6Btn = document.getElementById('past6MonthsBtn');
+            const allTimeBtn = document.getElementById('allTimeBtn');
+
+            if (currentBtn) {
+                currentBtn.addEventListener('click', async () => {
+                    setActiveChartButton('current');
+                    await loadDashboardData('current');
+                });
+            }
+
+            if (past6Btn) {
+                past6Btn.addEventListener('click', async () => {
+                    setActiveChartButton('past6');
+                    await loadDashboardData('past6');
+                });
+            }
+
+            if (allTimeBtn) {
+                allTimeBtn.addEventListener('click', async () => {
+                    setActiveChartButton('all');
+                    await loadDashboardData('all');
+                });
+            }
+        }
+
+        function setActiveChartButton(view) {
+            const buttons = [
+                { id: 'currentMonthBtn', view: 'current' },
+                { id: 'past6MonthsBtn', view: 'past6' },
+                { id: 'allTimeBtn', view: 'all' }
+            ];
+
+            buttons.forEach((button) => {
+                const element = document.getElementById(button.id);
+                if (!element) return;
+
+                if (button.view === view) {
+                    element.classList.add('bg-white', 'text-gray-800', 'shadow-sm');
+                    element.classList.remove('text-gray-400');
+                } else {
+                    element.classList.remove('bg-white', 'text-gray-800', 'shadow-sm');
+                    element.classList.add('text-gray-400');
+                }
+            });
+        }
+
+        function updateChartFromStoredData() {
+            if (!dashboardData) return;
+
+            const normalizedCategories = normalizeCategories(dashboardData.categories || []);
+            const normalizedMonthly = normalizeMonthly(dashboardData.monthly || []);
+
+            updateCategoryCards(normalizedCategories);
+            updateChart(activeChartView, normalizedCategories, normalizedMonthly);
+        }
+
+        function updateChart(view, categories, monthly) {
+            const canvas = document.getElementById('recyclingTrendsChart');
+            if (!canvas || typeof Chart === 'undefined') return;
+
+            const ctx = canvas.getContext('2d');
+            if (currentChart) currentChart.destroy();
+
+            if (view === 'past6') {
+                const labels = monthly.length > 0 ? monthly.map((month) => month.month_label) : ['No Data'];
+                const chartData = monthly.length > 0 ? monthly.map((month) => Number(month.total_kg || 0)) : [0];
+
+                setChartDateRange('Past 6 months: completed Pickup + verified Drop-off kg only');
+
+                currentChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Recycled kg',
+                            data: chartData,
+                            borderColor: '#057A55',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#057A55',
+                            fill: false
+                        }]
+                    },
+                    options: getChartOptions('kg')
+                });
+
+                return;
+            }
+
+            const labels = categories.map((category) => category.category_name);
+            const chartData = categories.map((category) => Number(category.total_kg || 0));
+
+            setChartDateRange(view === 'current'
+                ? 'Current month: completed Pickup + verified Drop-off kg only'
+                : 'All time: completed Pickup + verified Drop-off kg only'
+            );
+
+            currentChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Recycled kg',
+                        data: chartData,
+                        backgroundColor: CATEGORY_COLORS,
+                        borderRadius: 6,
+                        barPercentage: 0.65
+                    }]
+                },
+                options: getChartOptions('kg')
+            });
+        }
+
+        function getChartOptions(unitLabel) {
+            return {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            boxWidth: 10,
+                            font: { size: 10 }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => `${ctx.dataset.label}: ${ctx.raw} ${unitLabel}`
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: unitLabel,
+                            font: { size: 9 }
+                        },
+                        grid: { color: '#E5E7EB' }
+                    },
+                    x: {
+                        ticks: {
+                            font: { size: 10 },
+                            rotation: -15
+                        }
+                    }
+                }
+            };
+        }
+
+        function setChartDateRange(text) {
+            const chartDateRange = document.getElementById('chartDateRange');
+            if (chartDateRange) chartDateRange.innerText = text;
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('loggedInUser');
+                localStorage.removeItem('userRole');
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | Rewards Hub</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+        }
+
+        .reward-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .reward-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        .category-btn {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .category-btn.active {
+            background: #057A55;
+            color: white;
+            border-color: #057A55;
+        }
+
+        .category-btn:not(.active):hover {
+            background: #F9FAFB;
+            border-color: #057A55;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .btn-disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-disabled:hover {
+            background-color: #057A55 !important;
+        }
+
+        .promo-code-card {
+            background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
+            border: 1px solid #BBF7D0;
+        }
+
+        .already-redeemed {
+            background-color: #f3f4f6;
+            opacity: 0.7;
+        }
+
+        .redeemed-badge {
+            background: #9CA3AF;
+            color: white;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-[#A7F3D0] via-[#F8FAFC] to-[#A7F3D0] min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside
+        class="w-64 bg-white/95 backdrop-blur-sm border-r border-gray-100 flex flex-col p-6 hidden md:flex fixed h-full shadow-sm z-10">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-[#057A55] rounded-lg flex items-center justify-center shadow-md">
+                <i data-lucide="leaf" class="text-white w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-800 leading-none">RecycleMate</h1>
+                <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Green Member</span>
+            </div>
+        </div>
+
+        <nav class="space-y-1 flex-1">
+            <a href="dashboard.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i> Dashboard
+            </a>
+            <a href="schedule.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="calendar-range" class="w-5 h-5"></i> Pickup Scheduler
+            </a>
+            <a href="recyclecategory.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="trash-2" class="w-5 h-5"></i> Waste Categories
+            </a>
+            <a href="reward.html"
+                class="flex items-center gap-3 px-4 py-3 bg-[#EBF5F1] text-[#057A55] rounded-xl font-semibold transition">
+                <i data-lucide="award" class="w-5 h-5"></i> Rewards
+            </a>
+            <a href="history.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="history" class="w-5 h-5"></i> History
+            </a>
+            <a href="setting.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="settings" class="w-5 h-5"></i> Settings
+            </a>
+        </nav>
+
+        <!-- User Info Section -->
+        <div class="px-2 mb-6 pb-4 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                    <span id="sidebarUserInitial">U</span>
+                </div>
+                <div>
+                    <p id="sidebarUserName" class="font-bold text-gray-800 text-sm">Loading...</p>
+                    <p class="text-[9px] text-green-600">⭐ <span id="sidebarUserPoints">0</span> pts</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto space-y-4">
+            <a href="recyclingentry.html"
+                class="w-full bg-[#057A55] text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-green-100 hover:bg-[#046c4e] transition">
+                <i data-lucide="camera" class="w-5 h-5"></i> Capture Proof
+            </a>
+            <button onclick="logout()"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-red-500 transition w-full">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 md:ml-64 p-4 md:p-10 overflow-y-auto">
+
+        <!-- Hero Banner -->
+        <div
+            class="bg-gradient-to-r from-[#057A55] to-[#065F46] rounded-3xl p-8 md:p-10 text-white mb-8 relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="max-w-md">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                        <h2 class="text-3xl font-bold">Rewards Hub</h2>
+                    </div>
+                    <p class="text-green-100 opacity-90 text-sm">
+                        Your sustainable actions have earned you significant credit. Choose a reward below to redeem
+                        your points.
+                    </p>
+                </div>
+
+                <div class="text-right">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-green-200 mb-1">Available Balance
+                    </p>
+                    <div class="flex items-baseline gap-2">
+                        <span id="userPointsText" class="text-5xl font-bold">0</span>
+                        <span class="text-xl font-medium opacity-80">PTS</span>
+                    </div>
+                    <p class="text-[10px] text-green-200 mt-1" id="userTierText">⭐ Loading tier...</p>
+                </div>
+            </div>
+            <div class="absolute -right-20 -top-20 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loadingBox"
+            class="bg-white rounded-2xl p-8 text-center text-gray-500 shadow-sm border border-gray-100 mb-8">
+            <i data-lucide="loader-circle" class="w-10 h-10 mx-auto mb-3 animate-spin text-[#057A55]"></i>
+            <p class="font-semibold">Loading rewards from database...</p>
+        </div>
+
+        <!-- Error -->
+        <div id="errorBox" class="hidden bg-red-50 border border-red-200 rounded-2xl p-6 text-red-700 mb-8">
+            <div class="flex items-center gap-3">
+                <i data-lucide="alert-circle" class="w-6 h-6"></i>
+                <div>
+                    <p class="font-bold">Cannot load rewards.</p>
+                    <p id="errorText" class="text-sm">Please make sure Node.js server is running.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex gap-3 mb-8 overflow-x-auto pb-2 no-scrollbar">
+            <button
+                class="category-btn active bg-[#057A55] text-white px-5 py-2 rounded-full font-bold text-sm transition whitespace-nowrap"
+                data-category="all">All Rewards</button>
+            <button
+                class="category-btn bg-white border border-gray-200 text-gray-600 px-5 py-2 rounded-full font-bold text-sm hover:bg-gray-50 transition whitespace-nowrap"
+                data-category="Digital Voucher">📱 Digital Vouchers</button>
+            <button
+                class="category-btn bg-white border border-gray-200 text-gray-600 px-5 py-2 rounded-full font-bold text-sm hover:bg-gray-50 transition whitespace-nowrap"
+                data-category="Lifestyle">🌟 Lifestyle</button>
+            <button
+                class="category-btn bg-white border border-gray-200 text-gray-600 px-5 py-2 rounded-full font-bold text-sm hover:bg-gray-50 transition whitespace-nowrap"
+                data-category="Eco Product">🌿 Eco Products</button>
+            <button
+                class="category-btn bg-white border border-gray-200 text-gray-600 px-5 py-2 rounded-full font-bold text-sm hover:bg-gray-50 transition whitespace-nowrap"
+                data-category="Food & Beverage">🍜 Food & Beverage</button>
+            <button
+                class="category-btn bg-white border border-gray-200 text-gray-600 px-5 py-2 rounded-full font-bold text-sm hover:bg-gray-50 transition whitespace-nowrap"
+                data-category="Others">📦 Others</button>
+        </div>
+
+        <!-- Rewards Grid -->
+        <div id="rewardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <!-- History Button -->
+        <div class="mt-10 text-center">
+            <button onclick="openHistoryModal()"
+                class="text-sm text-[#057A55] font-semibold hover:underline flex items-center gap-1 mx-auto">
+                <i data-lucide="history" class="w-4 h-4"></i> View Redemption History
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Redemption Modal -->
+    <div id="redeemModal" class="modal-overlay">
+        <div class="modal-content bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modalTitle" class="text-xl font-bold text-gray-800">Confirm Redemption</h3>
+                <button onclick="closeRedeemModal()"
+                    class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+            </div>
+            <div id="modalContent"></div>
+            <div id="modalActionButtons" class="flex gap-3 mt-6">
+                <button id="confirmRedeemBtn" class="flex-1 bg-[#057A55] text-white py-2.5 rounded-xl font-bold">Confirm
+                    Redeem</button>
+                <button onclick="closeRedeemModal()"
+                    class="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-xl font-bold">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Redemption History Modal -->
+    <div id="historyModal" class="modal-overlay">
+        <div class="modal-content bg-white rounded-2xl w-full max-w-2xl p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-5">
+                <h3 class="text-xl font-bold text-gray-800">Redemption History</h3>
+                <button onclick="closeHistoryModal()"
+                    class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+            </div>
+            <div id="historyModalContent" class="space-y-4 max-h-[500px] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let userPoints = 0;
+        let allRewards = [];
+        let currentCategory = "all";
+        let selectedReward = null;
+        let redemptionHistory = [];
+        let redeemedRewardIds = new Set();
+
+        // ============================================
+        // AUTHENTICATION AND INITIALIZATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!requireAuth()) return;
+            if (typeof setupSessionMonitor === 'function') {
+                setupSessionMonitor();
+            }
+            if (!requireRole(['user'])) return;
+
+            displayUserInfo();
+            await loadUserPoints();
+            await loadRedemptionHistoryFromServer();
+            lucide.createIcons();
+            setupCategoryFilters();
+            await loadRewards();
+        });
+
+        // ============================================
+        // USER POINTS FUNCTIONS
+        // ============================================
+
+        async function loadUserPoints() {
+            try {
+                const token = localStorage.getItem("token");
+                const user = getLoggedInUser();
+
+                if (!token || !user) {
+                    alert("Please login first.");
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                const response = await fetch(`/api/me?time=${Date.now()}`, {
+                    method: "GET",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Cache-Control": "no-cache",
+                        "Pragma": "no-cache"
+                    },
+                    cache: "no-store"
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success || !result.user) {
+                    throw new Error(result.message || "Cannot load user points.");
+                }
+
+                userPoints = Number(result.user.current_points || 0);
+
+                const updatedUser = {
+                    ...user,
+                    current_points: userPoints
+                };
+
+                localStorage.setItem("loggedInUser", JSON.stringify(updatedUser));
+
+                console.log("Available balance from database:", userPoints);
+
+                updatePointsUI();
+                renderRewards();
+
+            } catch (err) {
+                console.error("Failed to load user points:", err);
+
+                const user = getLoggedInUser();
+                userPoints = Number(user?.current_points || 0);
+
+                updatePointsUI();
+                renderRewards();
+            }
+        }
+
+        function updatePointsUI() {
+            const userPointsText = document.getElementById("userPointsText");
+            if (userPointsText) {
+                userPointsText.innerText = userPoints.toLocaleString();
+                console.log("Updated userPointsText to:", userPoints);
+            } else {
+                console.error("userPointsText element not found!");
+            }
+
+            const userTierText = document.getElementById("userTierText");
+            if (userTierText) {
+                if (userPoints >= 10000) userTierText.innerHTML = "🏆 Platinum Tier · Elite recycler!";
+                else if (userPoints >= 5000) userTierText.innerHTML = "🥈 Gold Tier · Amazing progress!";
+                else if (userPoints >= 2000) userTierText.innerHTML = "🥉 Silver Tier · Keep going!";
+                else userTierText.innerHTML = "⭐ Bronze Tier · Keep recycling to unlock more";
+            }
+        }
+
+        // ============================================
+        // REDEMPTION HISTORY FROM SERVER
+        // ============================================
+
+        async function loadRedemptionHistoryFromServer() {
+            try {
+                const user = getLoggedInUser();
+                if (!user || !user.id) return;
+
+                const token = localStorage.getItem("token");
+                const response = await fetch(`/api/user/redemptions/${user.id}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const result = await response.json();
+
+                if (result.success && result.redemptions) {
+                    redemptionHistory = result.redemptions;
+                    redeemedRewardIds.clear();
+                    redemptionHistory.forEach(redemption => {
+                        if (redemption.rewardId) {
+                            redeemedRewardIds.add(String(redemption.rewardId));
+                        }
+                    });
+                    localStorage.setItem("redemptionHistory", JSON.stringify(redemptionHistory));
+                } else {
+                    const stored = localStorage.getItem("redemptionHistory");
+                    redemptionHistory = stored ? JSON.parse(stored) : [];
+                    redeemedRewardIds.clear();
+                    redemptionHistory.forEach(redemption => {
+                        if (redemption.rewardId) {
+                            redeemedRewardIds.add(String(redemption.rewardId));
+                        }
+                    });
+                }
+                console.log("Redeemed reward IDs:", Array.from(redeemedRewardIds));
+            } catch (err) {
+                console.error("Failed to load redemption history:", err);
+                const stored = localStorage.getItem("redemptionHistory");
+                redemptionHistory = stored ? JSON.parse(stored) : [];
+                redeemedRewardIds.clear();
+                redemptionHistory.forEach(redemption => {
+                    if (redemption.rewardId) {
+                        redeemedRewardIds.add(String(redemption.rewardId));
+                    }
+                });
+            }
+        }
+
+        function saveRedemptionHistoryToLocal(redemption) {
+            redemptionHistory.unshift(redemption);
+            redeemedRewardIds.add(String(redemption.rewardId));
+            localStorage.setItem("redemptionHistory", JSON.stringify(redemptionHistory));
+        }
+
+        // ============================================
+        // REWARDS FUNCTIONS
+        // ============================================
+
+        function escapeHtml(value) {
+            if (value === null || value === undefined) return "";
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function getCategoryGradient(category) {
+            const gradients = {
+                "Digital Voucher": "from-[#0056A4] to-[#003D73]",
+                "Lifestyle": "from-[#00B14F] to-[#008A3C]",
+                "Eco Product": "from-[#14B8A6] to-[#0F766E]",
+                "Food & Beverage": "from-[#F59E0B] to-[#D97706]",
+                "Others": "from-[#10B981] to-[#047857]"
+            };
+            return gradients[category] || "from-[#057A55] to-[#0A9C7A]";
+        }
+
+        function getDefaultIcon(category) {
+            const icons = {
+                "Digital Voucher": "smartphone",
+                "Lifestyle": "sparkles",
+                "Eco Product": "leaf",
+                "Food & Beverage": "utensils",
+                "Others": "package"
+            };
+            return icons[category] || "gift";
+        }
+
+        function normalizeReward(row) {
+            return {
+                id: row.reward_id,
+                name: row.reward_name,
+                points: Number(row.points_required || 0),
+                category: row.category,
+                description: row.description || "",
+                image: row.image_url || "https://placehold.co/400x300?text=Reward",
+                icon: row.icon || getDefaultIcon(row.category),
+                link: row.external_link || "",
+                promoCode: row.promo_code || "NO-CODE",
+                stock: Number(row.stock_quantity ?? 999),
+                status: String(row.status || 'inactive').toLowerCase(),
+                validUntil: row.valid_until,
+                howToUse: row.how_to_use || "",
+                terms: row.terms_conditions || "",
+                address: row.address || "",
+                gradient: getCategoryGradient(row.category)
+            };
+        }
+
+        async function loadRewards() {
+            const loadingBox = document.getElementById("loadingBox");
+            const errorBox = document.getElementById("errorBox");
+            const errorText = document.getElementById("errorText");
+
+            try {
+                loadingBox.classList.remove("hidden");
+                errorBox.classList.add("hidden");
+
+                const token = localStorage.getItem("token");
+                const response = await fetch(`/api/rewards?t=${Date.now()}`, {
+                    method: "GET",
+                    headers: token ? { "Authorization": `Bearer ${token}` } : {},
+                    cache: "no-store"
+                });
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "Failed to load rewards.");
+                }
+
+                allRewards = result.rewards.map(normalizeReward);
+                loadingBox.classList.add("hidden");
+                renderRewards();
+
+            } catch (error) {
+                console.error(error);
+                loadingBox.classList.add("hidden");
+                errorBox.classList.remove("hidden");
+                errorText.innerText = error.message || "Please make sure Node.js server is running.";
+                document.getElementById("rewardsGrid").innerHTML = "";
+            }
+        }
+
+        function getFilteredRewards() {
+            if (currentCategory === "all") return allRewards;
+            return allRewards.filter(reward => reward.category === currentCategory);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return "No expiry";
+            return new Date(dateStr).toLocaleDateString("en-MY", {
+                day: "2-digit", month: "short", year: "numeric"
+            });
+        }
+
+        function renderRewards() {
+            const container = document.getElementById("rewardsGrid");
+            const filtered = getFilteredRewards();
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-12 text-center text-gray-400 border border-gray-100"><i data-lucide="gift" class="w-12 h-12 mx-auto mb-3 text-gray-300"></i><p class="font-semibold">No rewards found in this category.</p></div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(reward => {
+                const rewardIdStr = String(reward.id);
+                const alreadyRedeemed = redeemedRewardIds.has(rewardIdStr);
+                const hasStock = reward.stock > 0;
+                const canAfford = userPoints >= reward.points;
+                const stockText = reward.stock === 999 ? "Unlimited" : `${reward.stock} left`;
+                const safeImage = escapeHtml(reward.image);
+                const isValid = !reward.validUntil || new Date(reward.validUntil) >= new Date();
+
+                let buttonText = "Redeem";
+                let buttonDisabled = false;
+
+                if (!isValid) {
+                    buttonText = "Expired";
+                    buttonDisabled = true;
+                } else if (alreadyRedeemed) {
+                    buttonText = "View Promo Code";
+                    buttonDisabled = false;
+                } else if (!hasStock) {
+                    buttonText = "Out of Stock";
+                    buttonDisabled = true;
+                } else if (!canAfford) {
+                    buttonText = `Need ${(reward.points - userPoints).toLocaleString()} more pts`;
+                    buttonDisabled = true;
+                }
+
+                return `<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden reward-card" onclick="${alreadyRedeemed ? `viewRedeemedPromoCode(${reward.id})` : (!buttonDisabled ? `openRedeemModal(${reward.id})` : '')}">
+                    <div class="bg-gradient-to-r ${reward.gradient} p-6 text-white"><div class="flex justify-between items-start"><div><span class="text-[8px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">${escapeHtml(reward.category)}</span><h4 class="text-xl font-bold mt-2">${escapeHtml(reward.name)}</h4></div><i data-lucide="${escapeHtml(reward.icon)}" class="w-8 h-8 opacity-80"></i></div></div>
+                    <div class="h-36 bg-gray-100 overflow-hidden"><img src="${safeImage}" alt="${escapeHtml(reward.name)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x300?text=Reward'"></div>
+                    <div class="p-5"><p class="text-xs text-gray-500 mb-2 min-h-[40px]">${escapeHtml(reward.description || "No description available.")}</p>
+                    <div class="flex flex-wrap gap-2 mb-3"><span class="text-[10px] bg-gray-100 px-2 py-1 rounded-full text-gray-500">📦 ${escapeHtml(stockText)}</span><span class="text-[10px] bg-green-50 px-2 py-1 rounded-full text-green-700">Valid until ${escapeHtml(formatDate(reward.validUntil))}</span>${alreadyRedeemed ? '<span class="text-[10px] bg-green-100 px-2 py-1 rounded-full text-green-700">✓ Redeemed</span>' : ''}</div>
+                    <div class="flex items-center justify-between mt-2"><div class="flex items-baseline gap-1"><span class="text-xl font-bold text-gray-800">${reward.points.toLocaleString()}</span><span class="text-[10px] text-gray-400 font-bold">PTS</span></div>
+                    <button class="${!buttonDisabled ? 'bg-[#057A55] hover:bg-[#046c4e]' : 'bg-gray-400 cursor-not-allowed'} text-white px-5 py-2 rounded-xl font-bold text-xs transition" onclick="event.stopPropagation(); ${alreadyRedeemed ? `viewRedeemedPromoCode(${reward.id})` : (!buttonDisabled ? `openRedeemModal(${reward.id})` : '')}" ${buttonDisabled ? 'disabled' : ''}>${buttonText}</button></div></div></div>`;
+            }).join("");
+            lucide.createIcons();
+        }
+
+        function openRedeemModal(rewardId) {
+            const reward = allRewards.find(r => r.id === rewardId);
+            if (!reward) return;
+
+            const alreadyRedeemed = redeemedRewardIds.has(String(reward.id));
+            if (alreadyRedeemed) {
+                viewRedeemedPromoCode(rewardId);
+                return;
+            }
+
+            if (userPoints < reward.points) {
+                alert(`Insufficient Points!\n\nYou need ${reward.points.toLocaleString()} points to redeem ${reward.name}.\nYou currently have ${userPoints.toLocaleString()} points.`);
+                return;
+            }
+            if (reward.stock <= 0) {
+                alert("This reward is currently out of stock.");
+                return;
+            }
+
+            selectedReward = reward;
+
+            document.getElementById("modalTitle").innerText = "Confirm Redemption";
+            document.getElementById("modalContent").innerHTML = `
+                <div class="space-y-4">
+                    <div class="bg-gradient-to-r ${reward.gradient} p-4 rounded-xl text-white"><div class="flex items-center justify-between"><div><p class="text-sm font-bold">${escapeHtml(reward.name)}</p><p class="text-xs opacity-80 mt-1">${escapeHtml(reward.category)}</p></div><i data-lucide="${escapeHtml(reward.icon)}" class="w-8 h-8 opacity-80"></i></div></div>
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100"><span class="text-sm text-gray-600">Points Required:</span><span class="text-lg font-bold text-[#057A55]">${reward.points.toLocaleString()} PTS</span></div>
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100"><span class="text-sm text-gray-600">Your Balance:</span><span class="text-lg font-bold text-gray-800">${userPoints.toLocaleString()} PTS</span></div>
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100"><span class="text-sm text-gray-600">Remaining Balance:</span><span class="text-lg font-bold text-green-600">${(userPoints - reward.points).toLocaleString()} PTS</span></div>
+                    <div class="bg-gray-50 rounded-xl p-4">
+    <p class="text-xs font-bold text-gray-700 mb-2">How to Use:</p>
+    <p class="text-xs text-gray-500 leading-relaxed">${escapeHtml(reward.howToUse || "Use the promo code after redemption.")}</p>
+</div>
+
+<div class="bg-amber-50 rounded-xl p-4">
+    <p class="text-xs font-bold text-amber-700 mb-2">Terms & Conditions:</p>
+    <p class="text-xs text-amber-700 leading-relaxed">${escapeHtml(reward.terms || "Terms and conditions apply.")}</p>
+</div>
+
+${reward.address ? `<div class="bg-green-50 rounded-xl p-4"><p class="text-xs font-bold text-green-700 mb-2">Address:</p><p class="text-xs text-green-700 leading-relaxed">${escapeHtml(reward.address)}</p></div>` : ""}
+                </div>`;
+            document.getElementById("modalActionButtons").innerHTML = `<button id="confirmRedeemBtn" onclick="confirmRedemption()" class="flex-1 bg-[#057A55] text-white py-2.5 rounded-xl font-bold hover:bg-[#046c4e] transition">Confirm Redeem</button><button onclick="closeRedeemModal()" class="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-xl font-bold">Cancel</button>`;
+            document.getElementById("redeemModal").classList.add("active");
+            lucide.createIcons();
+        }
+
+        async function confirmRedemption() {
+            if (!selectedReward) return;
+
+            if (userPoints < selectedReward.points) {
+                alert("Insufficient points! Please refresh the page and try again.");
+                closeRedeemModal();
+                return;
+            }
+
+            const confirmBtn = document.getElementById('confirmRedeemBtn');
+            const originalText = confirmBtn.innerHTML;
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i> Processing...';
+            lucide.createIcons();
+
+            try {
+                const token = localStorage.getItem("token");
+
+                const response = await fetch('/api/user/redeem', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`,
+                        'Cache-Control': 'no-cache'
+                    },
+                    body: JSON.stringify({
+                        reward_id: selectedReward.id.toString(),
+                        reward_name: selectedReward.name,
+                        points_required: selectedReward.points,
+                        promo_code: selectedReward.promoCode,
+                        category: selectedReward.category
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    userPoints = Number(result.points_remaining || 0);
+                    console.log("New userPoints after redemption:", userPoints);
+
+                    const storedUser = getLoggedInUser();
+                    if (storedUser) {
+                        localStorage.setItem("loggedInUser", JSON.stringify({
+                            ...storedUser,
+                            current_points: userPoints
+                        }));
+                    }
+
+                    updatePointsUI();
+
+                    redeemedRewardIds.add(String(selectedReward.id));
+
+                    const historyItem = {
+                        id: result.redemption_id || Date.now(),
+                        rewardId: selectedReward.id,
+                        rewardName: selectedReward.name,
+                        points: selectedReward.points,
+                        category: selectedReward.category,
+                        promoCode: selectedReward.promoCode,
+                        date: new Date().toISOString().split("T")[0],
+                        status: "Completed"
+                    };
+                    saveRedemptionHistoryToLocal(historyItem);
+
+                    if (selectedReward) {
+                        selectedReward.stock = Math.max(0, Number(selectedReward.stock || 0) - 1);
+                    }
+                    renderRewards();
+
+                    document.getElementById("modalTitle").innerText = "Redemption Successful 🎉";
+                    document.getElementById("modalContent").innerHTML = `
+                        <div class="text-center space-y-5">
+                            <div class="w-16 h-16 bg-green-100 text-[#057A55] rounded-full flex items-center justify-center mx-auto">
+                                <i data-lucide="check-circle" class="w-9 h-9"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold text-gray-800">${escapeHtml(selectedReward.name)}</h4>
+                                <p class="text-xs text-gray-500 mt-1">Your reward has been redeemed successfully!</p>
+                                <p class="text-xs text-gray-500">Points deducted: -${selectedReward.points.toLocaleString()}</p>
+                                <p class="text-xs font-bold text-[#057A55] mt-1">Remaining balance: ${userPoints.toLocaleString()} points</p>
+                            </div>
+                            <div class="promo-code-card rounded-2xl p-5">
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-green-600 mb-2">🎫 Your Promo Code</p>
+                                <div class="flex items-center justify-between gap-3 bg-white border border-green-200 rounded-xl p-4">
+                                    <code id="promoCodeText" class="font-black text-[#057A55] text-xl tracking-wider">${escapeHtml(selectedReward.promoCode)}</code>
+                                    <button onclick="copyPromoCode()" class="bg-[#057A55] text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-[#046c4e] transition flex items-center gap-2">
+                                        <i data-lucide="copy" class="w-4 h-4"></i> Copy
+                                    </button>
+                                </div>
+                                <p class="text-[10px] text-gray-500 mt-3">✨ This code has been saved to your redemption history</p>
+                            </div>
+                            <div class="bg-green-50 rounded-xl p-4 text-left">
+                                <p class="text-xs font-bold text-green-700 mb-2">How to Use:</p>
+                                <p class="text-xs text-green-700 leading-relaxed">${escapeHtml(selectedReward.howToUse || "Use this promo code during checkout.")}</p>
+                            </div>
+
+                            <div class="bg-amber-50 rounded-xl p-4 text-left">
+                                <p class="text-xs font-bold text-amber-700 mb-2">Terms & Conditions:</p>
+                                <p class="text-xs text-amber-700 leading-relaxed">${escapeHtml(selectedReward.terms || "Terms and conditions apply.")}</p>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById("modalActionButtons").innerHTML = `<button onclick="closeRedeemModal()" class="w-full bg-[#057A55] text-white py-2.5 rounded-xl font-bold hover:bg-[#046c4e] transition">Done</button>`;
+                    lucide.createIcons();
+                } else {
+                    alert(result.message || "Redemption failed. Please try again.");
+                    closeRedeemModal();
+                }
+            } catch (error) {
+                console.error("Redemption error:", error);
+                alert("An error occurred. Please try again.");
+            } finally {
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = originalText;
+                lucide.createIcons();
+            }
+        }
+
+        function copyPromoCode() {
+            const code = document.getElementById("promoCodeText").innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                showToast("Promo code copied: " + code, "success");
+            }).catch(() => {
+                alert("Copy failed. Please copy manually: " + code);
+            });
+        }
+
+        function viewRedeemedPromoCode(rewardId) {
+            const reward = allRewards.find(r => r.id === rewardId);
+            const redemption = redemptionHistory.find(r => String(r.rewardId) === String(rewardId));
+
+            if (redemption && redemption.promoCode) {
+                document.getElementById("modalTitle").innerText = "🎫 Your Promo Code";
+                document.getElementById("modalContent").innerHTML = `
+            <div class="text-center space-y-5">
+                <div class="w-16 h-16 bg-green-100 text-[#057A55] rounded-full flex items-center justify-center mx-auto">
+                    <i data-lucide="gift" class="w-9 h-9"></i>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-gray-800">${escapeHtml(reward.name)}</h4>
+                    <p class="text-xs text-gray-500 mt-1">Redeemed on ${redemption.date}</p>
+                </div>
+                <div class="promo-code-card rounded-2xl p-5">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-green-600 mb-2">🎫 Promo Code</p>
+                    <div class="flex items-center justify-between gap-3 bg-white border border-green-200 rounded-xl p-4">
+                        <code id="promoCodeText" class="font-black text-[#057A55] text-xl tracking-wider">${escapeHtml(redemption.promoCode)}</code>
+                        <button onclick="copyPromoCode()" class="bg-[#057A55] text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-[#046c4e] transition">Copy</button>
+                    </div>
+                </div>
+                <!-- HOW TO USE SECTION - FROM reward.howToUse -->
+                <div class="bg-green-50 rounded-xl p-4 text-left">
+                    <p class="text-xs font-bold text-green-700 mb-2">📋 How to Use:</p>
+                    <p class="text-xs text-green-700 leading-relaxed">${escapeHtml(reward.howToUse || "Use this promo code during checkout.")}</p>
+                </div>
+
+                <div class="bg-amber-50 rounded-xl p-4 text-left">
+                    <p class="text-xs font-bold text-amber-700 mb-2">Terms & Conditions:</p>
+                    <p class="text-xs text-amber-700 leading-relaxed">${escapeHtml(reward.terms || "Terms and conditions apply.")}</p>
+                </div>
+            </div>
+        `;
+                document.getElementById("modalActionButtons").innerHTML = `<button onclick="closeRedeemModal()" class="w-full bg-[#057A55] text-white py-2.5 rounded-xl font-bold">Done</button>`;
+                document.getElementById("redeemModal").classList.add("active");
+                lucide.createIcons();
+            }
+        }
+
+        function showToast(message, type) {
+            const toastDiv = document.createElement('div');
+            toastDiv.className = `fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm ${type === 'success' ? 'bg-[#057A55]' : 'bg-red-500'}`;
+            toastDiv.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" class="w-5 h-5"></i> ${message}`;
+            document.body.appendChild(toastDiv);
+            lucide.createIcons();
+            setTimeout(() => toastDiv.remove(), 3000);
+        }
+
+        function closeRedeemModal() {
+            document.getElementById("redeemModal").classList.remove("active");
+            selectedReward = null;
+        }
+
+        function closeHistoryModal() {
+            document.getElementById("historyModal").classList.remove("active");
+        }
+
+        function openHistoryModal() {
+            const container = document.getElementById("historyModalContent");
+
+            if (redemptionHistory.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-gray-400"><i data-lucide="inbox" class="w-12 h-12 mx-auto mb-3 text-gray-300"></i><p>No redemption history yet.</p><p class="text-xs mt-1">Redeem your first reward to see it here!</p></div>`;
+            } else {
+                container.innerHTML = redemptionHistory.map(item => `
+                    <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2">
+                                    <p class="font-bold text-gray-800">${escapeHtml(item.rewardName)}</p>
+                                    <span class="text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full">${escapeHtml(item.status)}</span>
+                                </div>
+                                <p class="text-xs text-gray-500">${escapeHtml(item.category)} · ${item.date}</p>
+                                <div class="mt-2 bg-white rounded-lg p-2 border border-gray-200 inline-block">
+                                    <code class="text-xs font-mono font-bold text-[#057A55]">🎫 ${escapeHtml(item.promoCode)}</code>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="font-black text-red-500">-${Number(item.points).toLocaleString()} PTS</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join("");
+            }
+            document.getElementById("historyModal").classList.add("active");
+            lucide.createIcons();
+        }
+
+        function setupCategoryFilters() {
+            document.querySelectorAll(".category-btn").forEach(button => {
+                button.addEventListener("click", () => {
+                    document.querySelectorAll(".category-btn").forEach(btn => {
+                        btn.classList.remove("active", "bg-[#057A55]", "text-white");
+                        btn.classList.add("bg-white", "text-gray-600", "border", "border-gray-200");
+                    });
+                    button.classList.add("active", "bg-[#057A55]", "text-white");
+                    button.classList.remove("bg-white", "text-gray-600");
+                    currentCategory = button.dataset.category;
+                    renderRewards();
+                });
+            });
+        }
+
+        function logout() {
+            if (confirm("Are you sure you want to logout?")) {
+                localStorage.removeItem("token");
+                localStorage.removeItem("loggedInUser");
+                localStorage.removeItem("userRole");
+                window.location.href = "login.html";
+            }
+        }
+
+        // Make functions globally available
+        window.closeRedeemModal = closeRedeemModal;
+        window.confirmRedemption = confirmRedemption;
+        window.copyPromoCode = copyPromoCode;
+        window.logout = logout;
+        window.closeHistoryModal = closeHistoryModal;
+        window.openHistoryModal = openHistoryModal;
+        window.viewRedeemedPromoCode = viewRedeemedPromoCode;
+    </script>
+</body>
+
+</html>

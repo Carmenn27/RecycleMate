@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | Advanced Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- html2pdf library for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #E5E7EB;
+            border-radius: 10px;
+        }
+
+        .nav-item {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            background: #EBF5F1;
+            color: #057A55;
+            font-weight: 600;
+        }
+
+        .nav-item:not(.active):hover {
+            background: #F9FAFB;
+            color: #1F2937;
+        }
+
+        .stat-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.08);
+        }
+
+        .btn-clickable {
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-clickable:active {
+            transform: scale(0.97);
+        }
+
+        .toast-notify {
+            animation: slideInRight 0.3s ease forwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .sort-btn {
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .sort-btn:hover {
+            background-color: #E5E7EB;
+        }
+
+        /* Category-specific gradients */
+        .gradient-paper {
+            background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%);
+        }
+
+        .gradient-plastic {
+            background: linear-gradient(135deg, #EAB308 0%, #FDE047 100%);
+        }
+
+        .gradient-metal {
+            background: linear-gradient(135deg, #ea820cf9 0%, #fc832d 100%);
+        }
+
+        .gradient-glass {
+            background: linear-gradient(135deg, #78350F 0%, #92400E 100%);
+        }
+
+        .gradient-electronics {
+            background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
+        }
+
+        .gradient-appliances {
+            background: linear-gradient(135deg, #EF4444 0%, #F87171 100%);
+        }
+
+        .gradient-furniture {
+            background: linear-gradient(135deg, #14B8A6 0%, #5EEAD4 100%);
+        }
+
+        .pie-chart-container {
+            max-width: 260px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .chart-type-btn.active {
+            background: #057A55;
+            color: white;
+            border-color: #057A55;
+        }
+
+        .chart-type-btn {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        /* PDF export print styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #pdf-export-content, #pdf-export-content * {
+                visibility: visible;
+            }
+            #pdf-export-content {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                padding: 20px;
+                background: white;
+            }
+            .no-print, .sidebar, .nav-item, .sort-btn, button:not(.keep-in-print), .chart-type-btn, select, .pagination-controls {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-[#A7F3D0] via-[#F8FAFC] to-[#A7F3D0] min-h-screen flex">
+
+    <!-- SIDEBAR -->
+    <aside
+        class="w-64 bg-white/95 backdrop-blur-sm border-r border-gray-100 flex flex-col p-6 hidden md:flex fixed h-full shadow-sm z-10">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-[#057A55] rounded-lg flex items-center justify-center shadow-md">
+                <i data-lucide="leaf" class="text-white w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-800 leading-none">RecycleMate</h1>
+                <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Admin Portal</span>
+            </div>
+        </div>
+
+        <nav class="space-y-1 flex-1">
+            <a href="admin_analytic.html"
+                class="nav-item active flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium bg-[#EBF5F1] text-[#057A55]"><i
+                    data-lucide="bar-chart-3" class="w-5 h-5"></i> Analytics</a>
+            <a href="admin_usermngt.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500"
+                onclick="showComingSoon()"><i data-lucide="users" class="w-5 h-5"></i> User Management</a>
+            <a href="admin_logistic.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500"
+                onclick="showComingSoon()"><i data-lucide="map-pin" class="w-5 h-5"></i> Logistics</a>
+            <a href="admin_activitylog.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500"
+                onclick="showComingSoon()"><i data-lucide="clock" class="w-5 h-5"></i> Activity Logs</a>
+            <a href="admin_reward.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500"
+                onclick="showComingSoon()"><i data-lucide="gift" class="w-5 h-5"></i> Rewards</a>
+            <a href="admin_setting.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500"
+                onclick="showComingSoon()"><i data-lucide="settings" class="w-5 h-5"></i> Settings</a>
+        </nav>
+
+        <!-- User Info Section -->
+        <div class="px-2 mb-6 pb-4 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                    <span id="sidebarUserInitial">A</span>
+                </div>
+                <div>
+                    <p id="sidebarUserName" class="font-bold text-gray-800 text-sm">Loading...</p>
+                    <p id="sidebarUserRole" class="text-[9px] text-gray-400">Admin</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto space-y-4">
+            <button onclick="handleLogout()"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-red-500 transition w-full text-left font-medium rounded-xl hover:bg-red-50">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 md:ml-64 p-4 md:p-8 transition-all duration-300">
+        <div class="mb-8 flex flex-wrap justify-between items-center gap-4">
+            <div>
+                <p class="text-[#057A55] font-bold text-xs uppercase tracking-widest mb-1">Analytics Hub</p>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Performance <span
+                        class="text-[#057A55]">Dashboard</span></h2>
+                <p class="text-gray-500 text-sm mt-2 max-w-2xl">Monitor recycling metrics with category & region breakdowns.
+                    Switch between Total, Category, and Region views.</p>
+            </div>
+            <!-- PDF Export Section - NEW (added without removing any existing code) -->
+            <div class="flex flex-col sm:flex-row gap-3 items-end bg-white p-3 rounded-2xl shadow-sm border">
+                <div class="flex flex-col">
+                    <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">From Month</label>
+                    <select id="exportStartMonth" class="mt-1 text-sm border rounded-lg px-3 py-2 bg-white w-36">
+                        <option value="">Select Start</option>
+                    </select>
+                </div>
+                <div class="flex flex-col">
+                    <label class="text-xs font-semibold text-gray-500 uppercase tracking-wide">To Month</label>
+                    <select id="exportEndMonth" class="mt-1 text-sm border rounded-lg px-3 py-2 bg-white w-36">
+                        <option value="">Select End</option>
+                    </select>
+                </div>
+                <button id="exportPdfBtn" class="bg-[#057A55] hover:bg-[#046a4a] text-white px-5 py-2 rounded-xl flex items-center gap-2 transition-all shadow-md text-sm font-semibold">
+                    <i data-lucide="download" class="w-4 h-4"></i> Export PDF
+                </button>
+            </div>
+        </div>
+        <div id="dashboardDynamicArea"></div>
+    </main>
+
+    <!-- Hidden container for PDF generation -->
+    <div id="pdf-export-content" style="display: none; background: white; padding: 20px;"></div>
+
+    <!-- Include auth.js -->
+    <script src="auth.js"></script>
+
+    <script>
+        // ============================================
+        // AUTHENTICATION CHECK - MUST BE FIRST!
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!requireAuth()) return;
+
+            // Setup multi-tab session monitoring
+            if (typeof setupSessionMonitor === 'function') {
+                setupSessionMonitor();
+            }
+
+            // Only admin role can access
+            if (!requireRole(['admin'])) return;
+
+            displayUserInfo();
+
+            // Then your admin page initialization
+            initAdminPage();
+        });
+
+        // ============================================
+        // ADMIN PAGE INITIALIZATION - FIXED
+        // ============================================
+        async function initAdminPage() {
+            lucide.createIcons();
+            await loadAdminAnalyticsData();
+            renderDashboard();
+            // Populate export month selectors after data loads
+            setTimeout(() => populateExportMonthSelectors(), 500);
+            // Attach PDF export listener
+            const pdfBtn = document.getElementById('exportPdfBtn');
+            if (pdfBtn) pdfBtn.addEventListener('click', exportDashboardToPDF);
+        }
+
+        function showComingSoon() {
+            showToast('Feature coming soon!', 'info');
+            return false;
+        }
+
+        function showToast(message, type = 'success') {
+            const toastDiv = document.createElement('div');
+            toastDiv.className = `fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm toast-notify ${type === 'success' ? 'bg-[#057A55]' : type === 'info' ? 'bg-blue-600' : 'bg-red-500'}`;
+            toastDiv.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'info'}" class="w-5 h-5"></i> ${message}`;
+            document.body.appendChild(toastDiv);
+            lucide.createIcons({ icons: toastDiv.querySelectorAll('[data-lucide]') });
+            setTimeout(() => {
+                toastDiv.style.opacity = '0';
+                toastDiv.style.transform = 'translateX(100px)';
+                setTimeout(() => toastDiv.remove(), 300);
+            }, 2800);
+        }
+
+        // ==================== DATABASE CONNECTION ====================
+        async function loadAdminAnalyticsData() {
+            try {
+                const token = localStorage.getItem('token');
+
+                if (!token) {
+                    throw new Error('Missing login token. Please login again.');
+                }
+
+                const response = await fetch(`/api/admin/analytics?t=${Date.now()}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Cache-Control': 'no-cache'
+                    },
+                    cache: 'no-store'
+                });
+
+                const result = await response.json();
+                console.log('Admin Analytics API:', result);
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Cannot load analytics data from database.');
+                }
+
+                applyAnalyticsData(result.data || result);
+                showToast('Analytics data loaded from database.', 'success');
+
+            } catch (error) {
+                console.error('Admin analytics load error:', error);
+                showToast('Cannot load analytics data from database. Showing sample dashboard data.', 'error');
+            }
+        }
+
+        const ANALYTICS_ALLOWED_CATEGORIES = [
+            "Paper & Cardboard",
+            "Plastics (PET & HDPE)",
+            "Metals",
+            "Small Electronics",
+            "Large Appliances",
+            "Furniture"
+        ];
+
+        function normalizeCategoryName(name) {
+            const lower = String(name || '').toLowerCase().replace(/&/g, 'and');
+
+            if (lower.includes('paper') && lower.includes('cardboard')) return 'Paper & Cardboard';
+            if (lower.includes('plastic') && (lower.includes('pet') || lower.includes('hdpe') || lower.includes('pet/hdpe'))) return 'Plastics (PET & HDPE)';
+            if (lower === 'plastics' || lower === 'plastic') return 'Plastics (PET & HDPE)';
+            if (lower.includes('metal')) return 'Metals';
+            if (lower.includes('small') && lower.includes('electronic')) return 'Small Electronics';
+            if (lower.includes('large') && lower.includes('appliance')) return 'Large Appliances';
+            if (lower.includes('furniture')) return 'Furniture';
+
+            return String(name || '').trim();
+        }
+
+        function isAllowedAnalyticsCategory(name) {
+            return ANALYTICS_ALLOWED_CATEGORIES.includes(normalizeCategoryName(name));
+        }
+
+        function filterObjectToAllowedCategories(obj) {
+            const output = {};
+            ANALYTICS_ALLOWED_CATEGORIES.forEach(name => output[name] = 0);
+            Object.entries(obj || {}).forEach(([key, value]) => {
+                const normalized = normalizeCategoryName(key);
+                if (ANALYTICS_ALLOWED_CATEGORIES.includes(normalized)) {
+                    output[normalized] = Number(output[normalized] || 0) + Number(value || 0);
+                }
+            });
+            return output;
+        }
+
+        function cleanAnalyticsCategoryData() {
+            wasteCategoriesList = (wasteCategoriesList || [])
+                .map(cat => {
+                    const normalizedName = normalizeCategoryName(cat.name);
+                    return {
+                        ...cat,
+                        name: normalizedName,
+                        short: normalizedName === 'Paper & Cardboard' ? 'Paper & Cardboard'
+                            : normalizedName === 'Plastics (PET & HDPE)' ? 'Plastics'
+                                : normalizedName === 'Small Electronics' ? 'E-waste'
+                                    : normalizedName === 'Large Appliances' ? 'Appliances'
+                                        : normalizedName
+                    };
+                })
+                .filter((cat, index, arr) =>
+                    ANALYTICS_ALLOWED_CATEGORIES.includes(cat.name)
+                    && arr.findIndex(item => item.name === cat.name) === index
+                )
+                .sort((a, b) => ANALYTICS_ALLOWED_CATEGORIES.indexOf(a.name) - ANALYTICS_ALLOWED_CATEGORIES.indexOf(b.name));
+
+            monthlyCategoryKgData = Object.fromEntries(
+                Object.entries(monthlyCategoryKgData || {}).map(([month, data]) => [month, filterObjectToAllowedCategories(data)])
+            );
+
+            monthlyCategoryPercentData = Object.fromEntries(
+                Object.entries(monthlyCategoryPercentData || {}).map(([month, data]) => [month, filterObjectToAllowedCategories(data)])
+            );
+
+            overallCategoryData = filterObjectToAllowedCategories(overallCategoryData || {});
+
+            regionPerformanceData = (regionPerformanceData || []).map(region => {
+                const categories = filterObjectToAllowedCategories(region.categories || {});
+                const totalKg = Object.values(categories).reduce((sum, value) => sum + Number(value || 0), 0);
+                return {
+                    ...region,
+                    categories,
+                    totalKg: Number(totalKg.toFixed(1))
+                };
+            }).filter(region => region.totalKg > 0);
+        }
+
+        function applyAnalyticsData(data) {
+            if (!data) return;
+
+            if (Array.isArray(data.wasteCategoriesList) && data.wasteCategoriesList.length > 0) {
+                wasteCategoriesList = data.wasteCategoriesList;
+            }
+
+            if (data.monthlyCategoryKgData && Object.keys(data.monthlyCategoryKgData).length > 0) {
+                monthlyCategoryKgData = data.monthlyCategoryKgData;
+            }
+
+            if (data.monthlyCategoryPercentData && Object.keys(data.monthlyCategoryPercentData).length > 0) {
+                monthlyCategoryPercentData = data.monthlyCategoryPercentData;
+            }
+
+            if (data.overallCategoryData && Object.keys(data.overallCategoryData).length > 0) {
+                overallCategoryData = data.overallCategoryData;
+            }
+
+            if (Array.isArray(data.allMonthlyData) && data.allMonthlyData.length > 0) {
+                allMonthlyData = data.allMonthlyData;
+            }
+
+            if (Array.isArray(data.regionPerformanceData) && data.regionPerformanceData.length > 0) {
+                regionPerformanceData = data.regionPerformanceData;
+            }
+
+            if (Array.isArray(data.yearlyTrends) && data.yearlyTrends.length > 0) {
+                yearlyTrends = data.yearlyTrends;
+            }
+
+            cleanAnalyticsCategoryData();
+
+            if (allMonthlyData.length > 0) {
+                selectedMonthlyRange = { startIdx: 0, endIdx: allMonthlyData.length - 1 };
+                currentCategoryMonth = allMonthlyData[allMonthlyData.length - 1].month;
+                weeklyStartMonth = allMonthlyData[Math.max(0, allMonthlyData.length - 2)]?.month || allMonthlyData[0].month;
+                weeklyEndMonth = allMonthlyData[allMonthlyData.length - 1].month;
+            }
+
+            if (yearlyTrends.length > 0) {
+                selectedYearRange = {
+                    start: yearlyTrends[0].year,
+                    end: yearlyTrends[yearlyTrends.length - 1].year
+                };
+            }
+
+            window.analyticsActiveAccounts = Number(data.summary?.active_accounts || data.summary?.activeAccounts || 0);
+            window.analyticsTotalRedemptions = Number(data.summary?.total_redemptions || data.summary?.redemptions || 0);
+
+            rebuildWeeklyCategoryDataMap();
+        }
+
+        // ==================== DATA ====================
+        let wasteCategoriesList = [
+            { name: "Paper & Cardboard", icon: "file-text", color: "#3B82F6", gradient: "gradient-paper", short: "Paper & Cardboard" },
+            { name: "Plastics (PET & HDPE)", icon: "droplets", color: "#EAB308", gradient: "gradient-plastic", short: "Plastics" },
+            { name: "Metals", icon: "beer", color: "#EA580C", gradient: "gradient-metal", short: "Metals" },
+            { name: "Small Electronics", icon: "smartphone", color: "#8B5CF6", gradient: "gradient-electronics", short: "E-waste" },
+            { name: "Large Appliances", icon: "refrigerator", color: "#EF4444", gradient: "gradient-appliances", short: "Appliances" },
+            { name: "Furniture", icon: "armchair", color: "#14B8A6", gradient: "gradient-furniture", short: "Furniture" }
+        ];
+
+        // Monthly category distribution (KG per category for line charts)
+        let monthlyCategoryKgData = {
+            "Mar 2025": { "Paper & Cardboard": 35.8, "Plastics (PET & HDPE)": 28.0, "Metals": 20.2, "Glass": 13.4, "Small Electronics": 6.7, "Large Appliances": 4.5, "Furniture": 3.4 },
+            "Apr 2025": { "Paper & Cardboard": 36.6, "Plastics (PET & HDPE)": 30.7, "Metals": 22.4, "Glass": 13.0, "Small Electronics": 8.3, "Large Appliances": 3.5, "Furniture": 3.5 },
+            "May 2025": { "Paper & Cardboard": 37.5, "Plastics (PET & HDPE)": 33.8, "Metals": 25.0, "Glass": 12.5, "Small Electronics": 8.8, "Large Appliances": 3.8, "Furniture": 3.6 },
+            "Jun 2025": { "Paper & Cardboard": 38.0, "Plastics (PET & HDPE)": 36.7, "Metals": 27.5, "Glass": 11.8, "Small Electronics": 9.2, "Large Appliances": 3.9, "Furniture": 3.9 },
+            "Jul 2025": { "Paper & Cardboard": 37.1, "Plastics (PET & HDPE)": 35.8, "Metals": 25.6, "Glass": 12.8, "Small Electronics": 9.0, "Large Appliances": 3.8, "Furniture": 3.9 },
+            "Aug 2025": { "Paper & Cardboard": 37.8, "Plastics (PET & HDPE)": 36.5, "Metals": 28.4, "Glass": 13.5, "Small Electronics": 9.4, "Large Appliances": 5.4, "Furniture": 4.0 },
+            "Sep 2025": { "Paper & Cardboard": 39.8, "Plastics (PET & HDPE)": 36.9, "Metals": 31.2, "Glass": 14.2, "Small Electronics": 9.9, "Large Appliances": 5.7, "Furniture": 4.3 },
+            "Oct 2025": { "Paper & Cardboard": 41.4, "Plastics (PET & HDPE)": 37.0, "Metals": 32.6, "Glass": 14.8, "Small Electronics": 10.4, "Large Appliances": 7.4, "Furniture": 4.4 },
+            "Nov 2025": { "Paper & Cardboard": 41.4, "Plastics (PET & HDPE)": 35.5, "Metals": 32.6, "Glass": 14.8, "Small Electronics": 10.4, "Large Appliances": 8.9, "Furniture": 4.4 },
+            "Dec 2025": { "Paper & Cardboard": 45.4, "Plastics (PET & HDPE)": 37.3, "Metals": 35.6, "Glass": 16.2, "Small Electronics": 11.3, "Large Appliances": 11.3, "Furniture": 4.9 },
+            "Jan 2026": { "Paper & Cardboard": 49.0, "Plastics (PET & HDPE)": 38.5, "Metals": 38.5, "Glass": 17.5, "Small Electronics": 12.2, "Large Appliances": 12.2, "Furniture": 7.1 },
+            "Feb 2026": { "Paper & Cardboard": 47.0, "Plastics (PET & HDPE)": 37.0, "Metals": 35.3, "Glass": 18.5, "Small Electronics": 11.8, "Large Appliances": 11.8, "Furniture": 6.6 },
+            "Mar 2026": { "Paper & Cardboard": 52.9, "Plastics (PET & HDPE)": 41.6, "Metals": 37.8, "Glass": 22.7, "Small Electronics": 13.2, "Large Appliances": 13.2, "Furniture": 7.6 },
+            "Apr 2026": { "Paper & Cardboard": 56.8, "Plastics (PET & HDPE)": 44.7, "Metals": 32.5, "Glass": 24.4, "Small Electronics": 16.2, "Large Appliances": 14.2, "Furniture": 14.2 }
+        };
+
+        let monthlyCategoryPercentData = {
+            "Mar 2025": { "Paper & Cardboard": 32, "Plastics (PET & HDPE)": 25, "Metals": 18, "Glass": 12, "Small Electronics": 6, "Large Appliances": 4, "Furniture": 3 },
+            "Apr 2025": { "Paper & Cardboard": 31, "Plastics (PET & HDPE)": 26, "Metals": 19, "Glass": 11, "Small Electronics": 7, "Large Appliances": 3, "Furniture": 3 },
+            "May 2025": { "Paper & Cardboard": 30, "Plastics (PET & HDPE)": 27, "Metals": 20, "Glass": 10, "Small Electronics": 7, "Large Appliances": 3, "Furniture": 3 },
+            "Jun 2025": { "Paper & Cardboard": 29, "Plastics (PET & HDPE)": 28, "Metals": 21, "Glass": 9, "Small Electronics": 7, "Large Appliances": 3, "Furniture": 3 },
+            "Jul 2025": { "Paper & Cardboard": 29, "Plastics (PET & HDPE)": 28, "Metals": 20, "Glass": 10, "Small Electronics": 7, "Large Appliances": 3, "Furniture": 3 },
+            "Aug 2025": { "Paper & Cardboard": 28, "Plastics (PET & HDPE)": 27, "Metals": 21, "Glass": 10, "Small Electronics": 7, "Large Appliances": 4, "Furniture": 3 },
+            "Sep 2025": { "Paper & Cardboard": 28, "Plastics (PET & HDPE)": 26, "Metals": 22, "Glass": 10, "Small Electronics": 7, "Large Appliances": 4, "Furniture": 3 },
+            "Oct 2025": { "Paper & Cardboard": 28, "Plastics (PET & HDPE)": 25, "Metals": 22, "Glass": 10, "Small Electronics": 7, "Large Appliances": 5, "Furniture": 3 },
+            "Nov 2025": { "Paper & Cardboard": 28, "Plastics (PET & HDPE)": 24, "Metals": 22, "Glass": 10, "Small Electronics": 7, "Large Appliances": 6, "Furniture": 3 },
+            "Dec 2025": { "Paper & Cardboard": 28, "Plastics (PET & HDPE)": 23, "Metals": 22, "Glass": 10, "Small Electronics": 7, "Large Appliances": 7, "Furniture": 3 },
+            "Jan 2026": { "Paper & Cardboard": 28, "Plastics (PET & HDPE)": 22, "Metals": 22, "Glass": 10, "Small Electronics": 7, "Large Appliances": 7, "Furniture": 4 },
+            "Feb 2026": { "Paper & Cardboard": 28, "Plastics (PET & HDPE)": 22, "Metals": 21, "Glass": 11, "Small Electronics": 7, "Large Appliances": 7, "Furniture": 4 },
+            "Mar 2026": { "Paper & Cardboard": 28, "Plastics (PET & HDPE)": 22, "Metals": 20, "Glass": 12, "Small Electronics": 7, "Large Appliances": 7, "Furniture": 4 },
+            "Apr 2026": { "Paper & Cardboard": 28, "Plastics (PET & HDPE)": 22, "Metals": 16, "Glass": 12, "Small Electronics": 8, "Large Appliances": 7, "Furniture": 7 }
+        };
+        let overallCategoryData = { "Paper & Cardboard": 28, "Plastics (PET & HDPE)": 22, "Metals": 16, "Glass": 12, "Small Electronics": 8, "Large Appliances": 7, "Furniture": 7 };
+
+        // Monthly time series data (total recycle & submissions)
+        let allMonthlyData = [
+            { month: "Mar 2025", kgRecycled: 112, submissions: 95 }, { month: "Apr 2025", kgRecycled: 118, submissions: 101 },
+            { month: "May 2025", kgRecycled: 125, submissions: 108 }, { month: "Jun 2025", kgRecycled: 131, submissions: 114 },
+            { month: "Jul 2025", kgRecycled: 128, submissions: 112 }, { month: "Aug 2025", kgRecycled: 135, submissions: 118 },
+            { month: "Sep 2025", kgRecycled: 142, submissions: 120 }, { month: "Oct 2025", kgRecycled: 148, submissions: 124 },
+            { month: "Nov 2025", kgRecycled: 148, submissions: 124 }, { month: "Dec 2025", kgRecycled: 162, submissions: 138 },
+            { month: "Jan 2026", kgRecycled: 175, submissions: 152 }, { month: "Feb 2026", kgRecycled: 168, submissions: 148 },
+            { month: "Mar 2026", kgRecycled: 189, submissions: 169 }, { month: "Apr 2026", kgRecycled: 203, submissions: 187 }
+        ];
+
+        // Weekly data with category breakdown for all 6 categories
+        let weeklyCategoryDataMap = {};
+
+        function rebuildWeeklyCategoryDataMap() {
+            weeklyCategoryDataMap = {};
+            allMonthlyData.forEach(monthData => {
+                const weeklyCategories = {};
+                wasteCategoriesList.forEach(cat => {
+                    const monthlyKg = monthlyCategoryKgData[monthData.month]?.[cat.name] || 0;
+                    weeklyCategories[cat.name] = Math.round((monthlyKg / 4) * 10) / 10;
+                });
+                weeklyCategoryDataMap[monthData.month] = [
+                    { weekNum: 1, label: `${monthData.month} W1`, kgRecycled: Math.round(monthData.kgRecycled * 0.9), submissions: Math.round(monthData.submissions * 0.88), categories: weeklyCategories },
+                    { weekNum: 2, label: `${monthData.month} W2`, kgRecycled: Math.round(monthData.kgRecycled * 1.05), submissions: Math.round(monthData.submissions * 1.02), categories: weeklyCategories },
+                    { weekNum: 3, label: `${monthData.month} W3`, kgRecycled: Math.round(monthData.kgRecycled * 1.0), submissions: Math.round(monthData.submissions * 1.0), categories: weeklyCategories },
+                    { weekNum: 4, label: `${monthData.month} W4`, kgRecycled: Math.round(monthData.kgRecycled * 1.05), submissions: Math.round(monthData.submissions * 1.1), categories: weeklyCategories }
+                ];
+            });
+        }
+
+        rebuildWeeklyCategoryDataMap();
+
+        // Region data for region-based charts
+        let regionPerformanceData = [
+            { area: "Seremban City Center", households: 32, totalKg: 141.9, categories: { "Paper & Cardboard": 42.8, "Plastics (PET & HDPE)": 31.6, "Metals": 18.7, "Glass": 14.9, "Small Electronics": 8.6, "Large Appliances": 6.4, "Furniture": 19.0 } },
+            { area: "Seremban 2", households: 29, totalKg: 130.0, categories: { "Paper & Cardboard": 38.4, "Plastics (PET & HDPE)": 29.2, "Metals": 16.5, "Glass": 13.1, "Small Electronics": 9.2, "Large Appliances": 7.8, "Furniture": 15.8 } },
+            { area: "Nilai Industrial Zone", households: 28, totalKg: 210.0, categories: { "Paper & Cardboard": 39.2, "Plastics (PET & HDPE)": 28.4, "Metals": 54.6, "Glass": 12.7, "Small Electronics": 18.8, "Large Appliances": 31.5, "Furniture": 24.8 } },
+            { area: "Rasah & Rasah Jaya", households: 31, totalKg: 106.2, categories: { "Paper & Cardboard": 31.5, "Plastics (PET & HDPE)": 24.8, "Metals": 14.3, "Glass": 11.9, "Small Electronics": 7.6, "Large Appliances": 5.2, "Furniture": 10.7 } },
+            { area: "Senawang", households: 24, totalKg: 106.0, categories: { "Paper & Cardboard": 27.6, "Plastics (PET & HDPE)": 22.4, "Metals": 35.8, "Glass": 9.6, "Small Electronics": 6.5, "Large Appliances": 15.8, "Furniture": 8.3 } },
+            { area: "Oakland Commercial", households: 16, totalKg: 99.9, categories: { "Paper & Cardboard": 33.5, "Plastics (PET & HDPE)": 17.2, "Metals": 13.8, "Glass": 8.9, "Small Electronics": 12.1, "Large Appliances": 9.4, "Furniture": 5.1 } }
+        ];
+
+        // Yearly data
+        let yearlyTrends = [
+            { year: "2022", kgRecycled: 845, submissions: 712 }, { year: "2023", kgRecycled: 1240, submissions: 1035 },
+            { year: "2024", kgRecycled: 1680, submissions: 1420 }, { year: "2025", kgRecycled: 1985, submissions: 1680 },
+            { year: "2026", kgRecycled: 735, submissions: 656 }
+        ];
+
+        // State variables
+        let currentCategoryMonth = "Apr 2026";
+        let categoryPieChart = null;
+        let monthlyChartInstance = null;
+        let weeklyChartInstance = null;
+        let yearlyChartInstance = null;
+
+        let monthlyChartMode = 'total';
+        let weeklyChartMode = 'total';
+        let yearlyChartMode = 'total';
+
+        let selectedMonthlyRange = { startIdx: 0, endIdx: allMonthlyData.length - 1 };
+        let selectedYearRange = { start: "2022", end: "2026" };
+
+        let weeklyStartMonth = "Mar 2026";
+        let weeklyStartWeek = 1;
+        let weeklyEndMonth = "Apr 2026";
+        let weeklyEndWeek = 4;
+
+        let regionSortColumn = null;
+        let regionSortDirection = 'desc';
+        let regionCurrentPage = 1;
+        const REGION_ROWS_PER_PAGE = 10;
+
+        function getRegionTotal(region) { return Object.values(region.categories).reduce((a, b) => a + b, 0); }
+        function getTotalAllRegions() { return regionPerformanceData.reduce((sum, r) => sum + r.totalKg, 0); }
+        function getTopRegion() { return [...regionPerformanceData].sort((a, b) => b.totalKg - a.totalKg)[0]; }
+        function getTopCategoryOverall() {
+            let totals = { "Paper & Cardboard": 0, "Plastics (PET & HDPE)": 0, "Metals": 0, "Small Electronics": 0, "Large Appliances": 0, "Furniture": 0 };
+            regionPerformanceData.forEach(r => { Object.keys(totals).forEach(c => totals[c] += r.categories[c]); });
+            return Object.entries(totals).sort((a, b) => b[1] - a[1])[0];
+        }
+
+        function formatNumber(value, decimals = 0) {
+            const number = Number(value || 0);
+            return new Intl.NumberFormat('en-US', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            }).format(number);
+        }
+
+        function formatKg(value, decimals = 1) {
+            return `${formatNumber(value, decimals)} kg`;
+        }
+
+        function getCategoryInfoForDisplay(categoryName) {
+            const source = currentCategoryMonth === 'overall'
+                ? overallCategoryData
+                : (monthlyCategoryPercentData[currentCategoryMonth] || {});
+
+            const value = source?.[categoryName];
+            const kg = currentCategoryMonth === 'overall'
+                ? (Object.values(monthlyCategoryKgData).reduce((sum, monthData) => sum + Number(monthData?.[categoryName] || 0), 0))
+                : Number(monthlyCategoryKgData[currentCategoryMonth]?.[categoryName] || 0);
+
+            if (typeof value === 'number') {
+                return { percent: value, kg };
+            }
+
+            return {
+                percent: Number(value?.percent || value || 0),
+                kg: Number(value?.kg || kg || 0)
+            };
+        }
+
+        function getTopCategoryForCurrentView() {
+            const categories = wasteCategoriesList.map(cat => {
+                const info = getCategoryInfoForDisplay(cat.name);
+                return {
+                    name: cat.name,
+                    percent: Number(info.percent || 0),
+                    kg: Number(info.kg || 0),
+                    sortValue: Number(info.percent || 0) > 0 ? Number(info.percent || 0) : Number(info.kg || 0)
+                };
+            });
+
+            return categories.sort((a, b) => {
+                if (b.sortValue !== a.sortValue) return b.sortValue - a.sortValue;
+                return b.kg - a.kg;
+            })[0];
+        }
+
+        function sortRegions(column) {
+            if (regionSortColumn === column) regionSortDirection = regionSortDirection === 'desc' ? 'asc' : 'desc';
+            else { regionSortColumn = column; regionSortDirection = 'desc'; }
+            regionPerformanceData.sort((a, b) => {
+                let aVal = column === 'area' ? a.area : column === 'total' ? a.totalKg : (a.categories[column] || 0);
+                let bVal = column === 'area' ? b.area : column === 'total' ? b.totalKg : (b.categories[column] || 0);
+                if (typeof aVal === 'string') return regionSortDirection === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+                return regionSortDirection === 'asc' ? aVal - bVal : bVal - aVal;
+            });
+            regionCurrentPage = 1;
+            renderRegionTable();
+            showToast(`Sorted by ${column} (${regionSortDirection === 'asc' ? '↑ ascending' : '↓ descending'})`, 'info');
+        }
+
+        function getCrossMonthWeeklyData() {
+            const allMonths = allMonthlyData.map(m => m.month);
+            const startIdx = allMonths.indexOf(weeklyStartMonth);
+            const endIdx = allMonths.indexOf(weeklyEndMonth);
+            if (startIdx === -1 || endIdx === -1 || startIdx > endIdx) return [];
+            const result = [];
+            for (let i = startIdx; i <= endIdx; i++) {
+                const month = allMonths[i];
+                const weeks = weeklyCategoryDataMap[month] || [];
+                let startWeekNum = (i === startIdx) ? weeklyStartWeek : 1;
+                let endWeekNum = (i === endIdx) ? weeklyEndWeek : 4;
+                weeks.forEach(w => { if (w.weekNum >= startWeekNum && w.weekNum <= endWeekNum) result.push(w); });
+            }
+            return result;
+        }
+
+        function renderRegionTable() {
+            const tbody = document.getElementById('regionTableBody');
+            const pagination = document.getElementById('regionPagination');
+            if (!tbody) return;
+
+            cleanAnalyticsCategoryData();
+
+            const topRegion = getTopRegion() || { area: '', totalKg: 0 };
+            const topCategory = getTopCategoryOverall() || ['', 0];
+            const totalPages = Math.max(1, Math.ceil(regionPerformanceData.length / REGION_ROWS_PER_PAGE));
+
+            if (regionCurrentPage > totalPages) regionCurrentPage = totalPages;
+            if (regionCurrentPage < 1) regionCurrentPage = 1;
+
+            const startIndex = (regionCurrentPage - 1) * REGION_ROWS_PER_PAGE;
+            const pageRows = regionPerformanceData.slice(startIndex, startIndex + REGION_ROWS_PER_PAGE);
+
+            if (pageRows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${wasteCategoriesList.length + 3}" class="px-4 py-8 text-center text-gray-400">No area performance data available.</td></tr>`;
+            } else {
+                tbody.innerHTML = pageRows.map((r, pageIdx) => {
+                    const idx = startIndex + pageIdx;
+                    const isTopRegion = r.area === topRegion.area;
+                    const categoryCells = wasteCategoriesList.map(cat => {
+                        const kg = Number(r.categories[cat.name] || 0);
+                        const isTopCat = cat.name === topCategory[0];
+                        return `<td class="px-3 py-3 text-center font-semibold ${isTopCat && isTopRegion ? 'bg-green-100' : ''}"><span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:${cat.color}"></span>${formatNumber(kg, 1)}</span></td>`;
+                    }).join('');
+                    return `<tr class="border-b border-gray-100 hover:bg-gray-50 transition"><td class="px-4 py-3 font-black text-gray-400">${formatNumber(idx + 1, 0)}</td><td class="px-4 py-3"><div class="flex items-center gap-2"><p class="font-bold text-gray-800">${r.area}</p>${isTopRegion ? '<span class="text-[10px] bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">🏆 Top Region</span>' : ''}</div><p class="text-xs text-gray-400">${formatNumber(r.households, 0)} contributors</p></td>${categoryCells}<td class="px-4 py-3 text-right font-black ${isTopRegion ? 'text-[#057A55] text-lg' : 'text-gray-700'}">${formatNumber(r.totalKg || 0, 1)}</td></tr>`;
+                }).join('');
+            }
+
+            if (pagination) {
+                const from = regionPerformanceData.length === 0 ? 0 : startIndex + 1;
+                const to = Math.min(startIndex + REGION_ROWS_PER_PAGE, regionPerformanceData.length);
+                pagination.innerHTML = `
+                    <div class="text-xs text-gray-500">
+                        Showing <span class="font-bold text-gray-700">${formatNumber(from, 0)}</span>–<span class="font-bold text-gray-700">${formatNumber(to, 0)}</span> of <span class="font-bold text-gray-700">${formatNumber(regionPerformanceData.length, 0)}</span> areas
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="changeRegionPage(${regionCurrentPage - 1})" ${regionCurrentPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 text-xs rounded-lg border ${regionCurrentPage === 1 ? 'text-gray-300 bg-gray-50 cursor-not-allowed' : 'text-gray-600 bg-white hover:bg-gray-50'}">Previous</button>
+                        <span class="text-xs font-bold text-gray-600">Page ${regionCurrentPage} / ${totalPages}</span>
+                        <button onclick="changeRegionPage(${regionCurrentPage + 1})" ${regionCurrentPage === totalPages ? 'disabled' : ''} class="px-3 py-1.5 text-xs rounded-lg border ${regionCurrentPage === totalPages ? 'text-gray-300 bg-gray-50 cursor-not-allowed' : 'text-gray-600 bg-white hover:bg-gray-50'}">Next</button>
+                    </div>
+                `;
+            }
+        }
+
+        function changeRegionPage(page) {
+            const totalPages = Math.max(1, Math.ceil(regionPerformanceData.length / REGION_ROWS_PER_PAGE));
+            regionCurrentPage = Math.min(Math.max(1, page), totalPages);
+            renderRegionTable();
+        }
+
+        function updateCategoryPieChart() {
+            const canvas = document.getElementById('categoryPieChart'); if (!canvas) return;
+            if (categoryPieChart) categoryPieChart.destroy();
+            const data = currentCategoryMonth === 'overall' ? overallCategoryData : (monthlyCategoryPercentData[currentCategoryMonth] || monthlyCategoryPercentData["Apr 2026"]);
+            const percentages = wasteCategoriesList.map(cat => data[cat.name] || 0);
+            const colors = wasteCategoriesList.map(cat => cat.color);
+            categoryPieChart = new Chart(canvas, { type: 'doughnut', data: { labels: wasteCategoriesList.map(c => c.name), datasets: [{ data: percentages, backgroundColor: colors, borderWidth: 0, borderRadius: 8, spacing: 2 }] }, options: { cutout: '60%', responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${formatNumber(ctx.raw, 0)}%` } } } } });
+        }
+
+        function updateMonthlyChart() {
+            const canvas = document.getElementById('trendsBarChart'); if (!canvas) return;
+            if (monthlyChartInstance) monthlyChartInstance.destroy();
+            const filteredMonths = allMonthlyData.slice(selectedMonthlyRange.startIdx, selectedMonthlyRange.endIdx + 1);
+            const monthLabels = filteredMonths.map(d => d.month);
+
+            if (monthlyChartMode === 'category') {
+                const datasets = wasteCategoriesList.map(cat => ({
+                    label: cat.name,
+                    data: filteredMonths.map(m => monthlyCategoryKgData[m.month]?.[cat.name] || 0),
+                    borderColor: cat.color,
+                    backgroundColor: cat.color + '20',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: false,
+                    pointRadius: 3,
+                    pointHoverRadius: 5
+                }));
+                monthlyChartInstance = new Chart(canvas, {
+                    type: 'line',
+                    data: { labels: monthLabels, datasets: datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 10 } } },
+                            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toFixed(1)} kg` } }
+                        },
+                        scales: { y: { beginAtZero: true, title: { display: true, text: 'Recycled (kg)' } } }
+                    }
+                });
+            }
+            else if (monthlyChartMode === 'region') {
+                // SHOW ALL REGIONS
+                const allRegions = [...regionPerformanceData].sort((a, b) => b.totalKg - a.totalKg);
+                monthlyChartInstance = new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: allRegions.map(r => r.area),
+                        datasets: [{
+                            label: 'Total Recycled (kg)',
+                            data: allRegions.map(r => r.totalKg),
+                            backgroundColor: '#057A55',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toFixed(1)} kg` } }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'kg' } },
+                            x: { ticks: { font: { size: 9 }, rotation: -45, maxRotation: 45, minRotation: 45 } }
+                        }
+                    }
+                });
+            }
+            else {
+                monthlyChartInstance = new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: monthLabels,
+                        datasets: [
+                            { label: 'Recycled (kg)', data: filteredMonths.map(d => d.kgRecycled), backgroundColor: '#057A55', borderRadius: 8 },
+                            { label: 'Submissions', data: filteredMonths.map(d => d.submissions), backgroundColor: '#F59E0B', borderRadius: 8 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toFixed(1)}` } }
+                        },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+        }
+
+        function updateWeeklyChart() {
+            const canvas = document.getElementById('weeklyTrendsChart'); if (!canvas) return;
+            if (weeklyChartInstance) weeklyChartInstance.destroy();
+            const weeklyData = getCrossMonthWeeklyData();
+            if (weeklyData.length === 0) return;
+
+            if (weeklyChartMode === 'category') {
+                const datasets = wasteCategoriesList.map(cat => ({
+                    label: cat.name,
+                    data: weeklyData.map(w => w.categories?.[cat.name] || 0),
+                    borderColor: cat.color,
+                    backgroundColor: cat.color + '20',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: false,
+                    pointRadius: 3,
+                    pointHoverRadius: 5
+                }));
+                weeklyChartInstance = new Chart(canvas, {
+                    type: 'line',
+                    data: { labels: weeklyData.map(w => w.label), datasets: datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 9 } } },
+                            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toFixed(1)} kg` } }
+                        },
+                        scales: { y: { beginAtZero: true, title: { display: true, text: 'Recycled (kg)' } } }
+                    }
+                });
+            }
+            else if (weeklyChartMode === 'region') {
+                // SHOW ALL REGIONS
+                const allRegions = [...regionPerformanceData].sort((a, b) => b.totalKg - a.totalKg);
+                weeklyChartInstance = new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: allRegions.map(r => r.area),
+                        datasets: [{
+                            label: 'Total Weekly Collection (kg)',
+                            data: allRegions.map(r => Number((r.totalKg / 4).toFixed(1))),
+                            backgroundColor: '#057A55',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toFixed(1)} kg` } }
+                        },
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'kg per week (avg)' } },
+                            x: { ticks: { font: { size: 9 }, rotation: -45, maxRotation: 45, minRotation: 45 } }
+                        }
+                    }
+                });
+            }
+            else {
+                weeklyChartInstance = new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: weeklyData.map(w => w.label),
+                        datasets: [
+                            { label: 'Recycled (kg)', data: weeklyData.map(w => w.kgRecycled), backgroundColor: '#057A55', borderRadius: 8 },
+                            { label: 'Submissions', data: weeklyData.map(w => w.submissions), backgroundColor: '#F59E0B', borderRadius: 8 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw.toFixed(1)}` } }
+                        },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+        }
+
+        function updateYearlyChart() {
+            const canvas = document.getElementById('yearlyBarChart'); if (!canvas) return;
+            if (yearlyChartInstance) yearlyChartInstance.destroy();
+            const filtered = yearlyTrends.filter(y => parseInt(y.year) >= parseInt(selectedYearRange.start) && parseInt(y.year) <= parseInt(selectedYearRange.end));
+
+            if (yearlyChartMode === 'category') {
+                const avgCategoryKg = wasteCategoriesList.map(cat => ({ label: cat.name, kg: regionPerformanceData.reduce((sum, r) => sum + (r.categories[cat.name] || 0), 0) / regionPerformanceData.length }));
+                yearlyChartInstance = new Chart(canvas, { type: 'bar', data: { labels: avgCategoryKg.map(c => c.label), datasets: [{ label: 'Average Category Collection (kg per region)', data: avgCategoryKg.map(c => c.kg), backgroundColor: '#8B5CF6', borderRadius: 8 }] }, options: { responsive: true, plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatNumber(ctx.raw, 1)}` } } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'kg' } } } } });
+            } else if (yearlyChartMode === 'region') {
+                yearlyChartInstance = new Chart(canvas, { type: 'bar', data: { labels: regionPerformanceData.map(r => r.area), datasets: [{ label: 'Total Recycled (kg/year)', data: regionPerformanceData.map(r => r.totalKg), backgroundColor: '#057A55', borderRadius: 8 }] }, options: { responsive: true, plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatNumber(ctx.raw, 1)}` } } }, scales: { y: { beginAtZero: true, title: { display: true, text: 'kg' } } } } });
+            } else {
+                yearlyChartInstance = new Chart(canvas, { type: 'bar', data: { labels: filtered.map(y => y.year), datasets: [{ label: 'Recycled (kg/year)', data: filtered.map(y => y.kgRecycled), backgroundColor: '#057A55', borderRadius: 8 }, { label: 'Submissions', data: filtered.map(y => y.submissions), backgroundColor: '#F59E0B', borderRadius: 8 }] }, options: { responsive: true, plugins: { legend: { position: 'top' }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatNumber(ctx.raw, 1)}` } } }, scales: { y: { beginAtZero: true } } } });
+            }
+        }
+
+        function populateWeekSelectors() {
+            const startMonthSelect = document.getElementById('weeklyStartMonth');
+            const endMonthSelect = document.getElementById('weeklyEndMonth');
+            const startWeekSelect = document.getElementById('weeklyStartWeekNum');
+            const endWeekSelect = document.getElementById('weeklyEndWeekNum');
+            if (!startMonthSelect) return;
+            const monthOptions = allMonthlyData.map(m => `<option value="${m.month}" ${weeklyStartMonth === m.month ? 'selected' : ''}>${m.month}</option>`).join('');
+            startMonthSelect.innerHTML = monthOptions;
+            endMonthSelect.innerHTML = monthOptions;
+            const weeks = [1, 2, 3, 4];
+            startWeekSelect.innerHTML = weeks.map(w => `<option value="${w}" ${weeklyStartWeek === w ? 'selected' : ''}>Week ${w}</option>`).join('');
+            endWeekSelect.innerHTML = weeks.map(w => `<option value="${w}" ${weeklyEndWeek === w ? 'selected' : ''}>Week ${w}</option>`).join('');
+        }
+
+        // ============================================
+        // PDF EXPORT FUNCTION (NEW - ADDED WITHOUT REMOVING ANY CODE)
+        // ============================================
+        function populateExportMonthSelectors() {
+            const startSelect = document.getElementById('exportStartMonth');
+            const endSelect = document.getElementById('exportEndMonth');
+            if (!startSelect || !endSelect) return;
+            const months = allMonthlyData.map(m => m.month);
+            startSelect.innerHTML = '<option value="">Select Start</option>' + months.map(m => `<option value="${m}">${m}</option>`).join('');
+            endSelect.innerHTML = '<option value="">Select End</option>' + months.map(m => `<option value="${m}">${m}</option>`).join('');
+            if (months.length) {
+                startSelect.value = months[0];
+                endSelect.value = months[months.length - 1];
+            }
+        }
+
+        async function exportDashboardToPDF() {
+            const startMonth = document.getElementById('exportStartMonth').value;
+            const endMonth = document.getElementById('exportEndMonth').value;
+            if (!startMonth || !endMonth) {
+                showToast('Please select both start and end months for export.', 'error');
+                return;
+            }
+
+            const startIdx = allMonthlyData.findIndex(m => m.month === startMonth);
+            const endIdx = allMonthlyData.findIndex(m => m.month === endMonth);
+            if (startIdx === -1 || endIdx === -1 || startIdx > endIdx) {
+                showToast('Invalid date range. Please select valid months.', 'error');
+                return;
+            }
+
+            showToast('Generating PDF report...', 'info');
+
+            // Filter data based on selected month range
+            const filteredMonthlyData = allMonthlyData.slice(startIdx, endIdx + 1);
+            const filteredMonthsList = filteredMonthlyData.map(m => m.month);
+            
+            // Filter category data for selected months
+            const filteredMonthlyCategoryKg = {};
+            filteredMonthsList.forEach(month => {
+                if (monthlyCategoryKgData[month]) filteredMonthlyCategoryKg[month] = monthlyCategoryKgData[month];
+            });
+
+            // Calculate summary stats for the selected period
+            const totalKgInRange = filteredMonthlyData.reduce((sum, m) => sum + m.kgRecycled, 0);
+            const totalSubmissionsInRange = filteredMonthlyData.reduce((sum, m) => sum + m.submissions, 0);
+            const topRegion = getTopRegion();
+            const totalRegionKg = getTotalAllRegions();
+            const activeAccounts = window.analyticsActiveAccounts || 0;
+            const totalRedemptions = window.analyticsTotalRedemptions || 0;
+            
+            // Build aggregated category totals for the range
+            const categoryTotalsKg = {};
+            wasteCategoriesList.forEach(cat => categoryTotalsKg[cat.name] = 0);
+            filteredMonthsList.forEach(month => {
+                const kgData = filteredMonthlyCategoryKg[month] || {};
+                wasteCategoriesList.forEach(cat => {
+                    categoryTotalsKg[cat.name] += (kgData[cat.name] || 0);
+                });
+            });
+            const totalCategoryKgSum = Object.values(categoryTotalsKg).reduce((a,b)=>a+b,0);
+            const categoryPercentages = {};
+            wasteCategoriesList.forEach(cat => {
+                categoryPercentages[cat.name] = totalCategoryKgSum > 0 ? ((categoryTotalsKg[cat.name] / totalCategoryKgSum) * 100).toFixed(1) : 0;
+            });
+
+            // Build HTML content for PDF
+            const exportHtml = `
+                <div style="font-family: 'Inter', sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px;">
+                    <div style="text-align: center; margin-bottom: 30px; border-bottom: 2px solid #057A55; padding-bottom: 15px;">
+                        <h1 style="color: #057A55; margin: 0;">RecycleMate Analytics Report</h1>
+                        <p style="color: #4B5563; margin: 5px 0 0;">Period: ${startMonth} – ${endMonth} | Generated: ${new Date().toLocaleString()}</p>
+                    </div>
+                    
+                    <!-- Summary Cards -->
+                    <div style="display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 30px;">
+                        <div style="background: #F0FDF4; padding: 16px; border-radius: 20px; border:1px solid #D1FAE5;">
+                            <div style="color:#057A55; font-weight:bold;">Total Submissions</div>
+                            <div style="font-size:28px; font-weight:800;">${formatNumber(totalSubmissionsInRange,0)}</div>
+                            <div style="font-size:12px; color:#6B7280;">in selected period</div>
+                        </div>
+                        <div style="background: #EFF6FF; padding: 16px; border-radius: 20px; border:1px solid #DBEAFE;">
+                            <div style="color:#2563EB; font-weight:bold;">Recycled (KG)</div>
+                            <div style="font-size:28px; font-weight:800;">${formatNumber(totalKgInRange,1)}</div>
+                            <div style="font-size:12px; color:#6B7280;">in selected period</div>
+                        </div>
+                        <div style="background: #F5F3FF; padding: 16px; border-radius: 20px; border:1px solid #E9D5FF;">
+                            <div style="color:#6D28D9; font-weight:bold;">Active Accounts</div>
+                            <div style="font-size:28px; font-weight:800;">${formatNumber(activeAccounts,0)}</div>
+                            <div style="font-size:12px; color:#6B7280;">all registered users</div>
+                        </div>
+                        <div style="background: #FFF7ED; padding: 16px; border-radius: 20px; border:1px solid #FFEDD5;">
+                            <div style="color:#EA580C; font-weight:bold;">Redemptions</div>
+                            <div style="font-size:28px; font-weight:800;">${formatNumber(totalRedemptions,0)}</div>
+                            <div style="font-size:12px; color:#6B7280;">all rewards claimed</div>
+                        </div>
+                    </div>
+
+                    <!-- Category Distribution Table -->
+                    <div style="background: white; border-radius: 24px; border: 1px solid #E5E7EB; margin-bottom: 30px; overflow: hidden;">
+                        <div style="background: #F9FAFB; padding: 16px 20px; border-bottom: 1px solid #E5E7EB;">
+                            <h3 style="margin:0; font-weight:bold;">Waste Category Breakdown (${startMonth} – ${endMonth})</h3>
+                        </div>
+                        <table style="width:100%; border-collapse: collapse;">
+                            <thead style="background:#F3F4F6;">
+                                <tr>
+                                    <th style="padding:12px; text-align:left;">Category</th>
+                                    <th style="padding:12px; text-align:right;">Total Collected (kg)</th>
+                                    <th style="padding:12px; text-align:right;">Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${wasteCategoriesList.map(cat => `
+                                    <tr style="border-bottom:1px solid #F3F4F6;">
+                                        <td style="padding:12px;"><span style="display:inline-block; width:10px; height:10px; background:${cat.color}; border-radius:50%; margin-right:8px;"></span>${cat.name}</td>
+                                        <td style="padding:12px; text-align:right;">${formatNumber(categoryTotalsKg[cat.name] || 0, 1)} kg</td>
+                                        <td style="padding:12px; text-align:right;">${categoryPercentages[cat.name]}%</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Monthly Trend Summary Table -->
+                    <div style="background: white; border-radius: 24px; border: 1px solid #E5E7EB; margin-bottom: 30px; overflow-x: auto;">
+                        <div style="background: #F9FAFB; padding: 16px 20px; border-bottom: 1px solid #E5E7EB;">
+                            <h3 style="margin:0; font-weight:bold;">Monthly Performance</h3>
+                        </div>
+                        <table style="width:100%; border-collapse: collapse;">
+                            <thead style="background:#F3F4F6;">
+                                <tr>
+                                    <th style="padding:12px; text-align:left;">Month</th>
+                                    <th style="padding:12px; text-align:right;">Recycled (kg)</th>
+                                    <th style="padding:12px; text-align:right;">Submissions</th>
+                                    <th style="padding:12px; text-align:right;">Avg kg/Submission</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${filteredMonthlyData.map(m => `
+                                    <tr style="border-bottom:1px solid #F3F4F6;">
+                                        <td style="padding:12px;">${m.month}</td>
+                                        <td style="padding:12px; text-align:right;">${formatNumber(m.kgRecycled,1)} kg</td>
+                                        <td style="padding:12px; text-align:right;">${formatNumber(m.submissions,0)}</td>
+                                        <td style="padding:12px; text-align:right;">${(m.kgRecycled / m.submissions).toFixed(2)} kg</td>
+                                    </tr>
+                                `).join('')}
+                                <tr style="background:#F9FAFB; font-weight:bold;">
+                                    <td style="padding:12px;">TOTAL / AVG</td>
+                                    <td style="padding:12px; text-align:right;">${formatNumber(totalKgInRange,1)} kg</td>
+                                    <td style="padding:12px; text-align:right;">${formatNumber(totalSubmissionsInRange,0)}</td>
+                                    <td style="padding:12px; text-align:right;">${(totalKgInRange/totalSubmissionsInRange).toFixed(2)} kg</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Region Performance Table -->
+                    <div style="background: white; border-radius: 24px; border: 1px solid #E5E7EB; margin-bottom: 20px;">
+                        <div style="background: #F9FAFB; padding: 16px 20px; border-bottom: 1px solid #E5E7EB;">
+                            <h3 style="margin:0; font-weight:bold;">Top Regions Performance (All Areas)</h3>
+                        </div>
+                        <table style="width:100%; border-collapse: collapse;">
+                            <thead style="background:#F3F4F6;">
+                                <tr>
+                                    <th style="padding:12px; text-align:left;">Region</th>
+                                    <th style="padding:12px; text-align:right;">Total Collected (kg)</th>
+                                    <th style="padding:12px; text-align:right;">Households</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${regionPerformanceData.slice().sort((a,b)=>b.totalKg-a.totalKg).map(r => `
+                                    <tr style="border-bottom:1px solid #F3F4F6;">
+                                        <td style="padding:12px;">${r.area}</td>
+                                        <td style="padding:12px; text-align:right;">${formatNumber(r.totalKg,1)} kg</td>
+                                        <td style="padding:12px; text-align:right;">${formatNumber(r.households,0)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                        <div style="padding: 12px 20px; background:#FEFCE8; font-size:12px; color:#854D0E;">
+                            🌟 Top Region: ${topRegion.area} (${formatNumber(topRegion.totalKg,1)} kg) | Total across all regions: ${formatNumber(totalRegionKg,1)} kg
+                        </div>
+                    </div>
+
+                    <!-- Footer note -->
+                    <div style="text-align: center; font-size: 11px; color: #9CA3AF; margin-top: 30px; padding-top: 20px; border-top: 1px solid #E5E7EB;">
+                        RecycleMate Analytics • Confidential Report • Data period: ${startMonth} to ${endMonth}
+                    </div>
+                </div>
+            `;
+
+            const exportContainer = document.getElementById('pdf-export-content');
+            exportContainer.style.display = 'block';
+            exportContainer.innerHTML = exportHtml;
+
+            try {
+                const opt = {
+                    margin: [0.5, 0.5, 0.5, 0.5],
+                    filename: `RecycleMate_Report_${startMonth}_to_${endMonth}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, letterRendering: true, useCORS: true, logging: false },
+                    jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
+                };
+                await html2pdf().set(opt).from(exportContainer).save();
+                showToast('PDF report generated successfully!', 'success');
+            } catch (err) {
+                console.error('PDF export error:', err);
+                showToast('Failed to generate PDF. Please try again.', 'error');
+            } finally {
+                exportContainer.style.display = 'none';
+                exportContainer.innerHTML = '';
+            }
+        }
+
+        function renderDashboard() {
+            cleanAnalyticsCategoryData();
+            const container = document.getElementById('dashboardDynamicArea');
+            const totalKgCurrent = allMonthlyData.find(d => d.month === currentCategoryMonth)?.kgRecycled || 203;
+            const topRegion = getTopRegion();
+            const topCategory = getTopCategoryOverall();
+            const totalRegionKg = getTotalAllRegions();
+            const topCategoryInsight = getTopCategoryForCurrentView();
+            const latestMonthData = allMonthlyData[allMonthlyData.length - 1] || { kgRecycled: 0, submissions: 0 };
+            const totalSubmissionsAll = allMonthlyData.reduce((sum, item) => sum + Number(item.submissions || 0), 0);
+            const totalKgAll = allMonthlyData.reduce((sum, item) => sum + Number(item.kgRecycled || 0), 0);
+            const activeAccounts = window.analyticsActiveAccounts || 0;
+            const totalRedemptions = window.analyticsTotalRedemptions || 0;
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                    <div class="stat-card bg-white p-6 rounded-3xl border shadow-sm"><div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center mb-3"><i data-lucide="check-circle" class="w-5 h-5 text-[#057A55]"></i></div><p class="text-xs text-gray-400 uppercase font-bold">Total Submissions</p><h3 class="text-2xl font-black">${formatNumber(latestMonthData.submissions || totalSubmissionsAll, 0)}</h3><span class="text-xs text-green-600">${formatNumber(totalSubmissionsAll, 0)} total records</span></div>
+                    <div class="stat-card bg-white p-6 rounded-3xl border shadow-sm"><div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center mb-3"><i data-lucide="weight" class="w-5 h-5 text-blue-600"></i></div><p class="text-xs text-gray-400 uppercase font-bold">Recycled (KG)</p><h3 class="text-2xl font-black">${formatNumber(latestMonthData.kgRecycled || 0, 1)}</h3><span class="text-xs text-green-600">${formatKg(totalKgAll, 1)} total</span></div>
+                    <div class="stat-card bg-white p-6 rounded-3xl border shadow-sm"><div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center mb-3"><i data-lucide="users" class="w-5 h-5 text-purple-600"></i></div><p class="text-xs text-gray-400 uppercase font-bold">Active Accounts</p><h3 class="text-2xl font-black">${formatNumber(activeAccounts, 0)}</h3><span class="text-xs text-green-600">All registered active users</span></div>
+                    <div class="stat-card bg-white p-6 rounded-3xl border shadow-sm"><div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center mb-3"><i data-lucide="trophy" class="w-5 h-5 text-orange-600"></i></div><p class="text-xs text-gray-400 uppercase font-bold">Redemptions</p><h3 class="text-2xl font-black">${formatNumber(totalRedemptions, 0)}</h3><span class="text-xs text-green-600">All reward redemptions</span></div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+                    <div class="bg-white p-6 rounded-[32px] border shadow-sm"><div class="flex justify-between items-center mb-4"><h3 class="font-bold text-gray-800"><i data-lucide="pie-chart" class="inline w-5 h-5 text-[#057A55] mr-2"></i> Waste Distribution</h3><select id="categoryMonthSelect" class="text-xs border rounded-lg px-3 py-1.5 bg-white"><option value="overall">📊 Overall Avg</option>${allMonthlyData.map(m => `<option value="${m.month}" ${currentCategoryMonth === m.month ? 'selected' : ''}>${m.month}</option>`).join('')}</select></div><div class="pie-chart-container"><canvas id="categoryPieChart" width="260" height="260" style="max-width:100%; height:auto"></canvas></div><div class="mt-6 flex flex-wrap gap-3 justify-center">${wasteCategoriesList.map(cat => `<div class="flex items-center gap-1 text-xs"><div class="w-3 h-3 rounded-full" style="background:${cat.color}"></div><span>${cat.short}</span></div>`).join('')}</div></div>
+                    <div class="bg-white p-6 rounded-[32px] border shadow-sm"><h3 class="font-bold text-gray-800 mb-4"><i data-lucide="award" class="inline w-5 h-5 text-[#057A55] mr-2"></i> Category Insights</h3><div class="space-y-3 max-h-[320px] overflow-y-auto pr-2">${wasteCategoriesList.map(cat => { const info = getCategoryInfoForDisplay(cat.name); const isTop = topCategoryInsight?.name === cat.name; return `<div class="flex justify-between items-center p-2 rounded-lg border-b ${isTop ? 'bg-yellow-50' : ''}"><div class="flex items-center gap-2"><div class="w-6 h-6 rounded-lg flex items-center justify-center text-white text-xs ${cat.gradient}"><i data-lucide="${cat.icon}" class="w-3 h-3"></i></div><span class="text-sm font-semibold">${cat.name}</span>${isTop ? '<span class="text-[9px] bg-yellow-200 px-1.5 py-0.5 rounded-full">🥇 Most Collected</span>' : ''}</div><div><span class="text-sm font-black">${formatNumber(info.percent, 0)}%</span><span class="text-xs text-gray-400 ml-2">${formatKg(info.kg || 0, 1)}</span></div></div>`; }).join('')}</div><div class="mt-4 pt-3 border-t text-right text-sm text-[#057A55] font-bold">Total this month: ${formatKg(totalKgCurrent, 1)}</div></div>
+                </div>
+
+                <div class="bg-white rounded-[32px] border shadow-sm mb-10 overflow-hidden">
+                    <div class="p-6 border-b bg-gradient-to-r from-green-50 to-emerald-50">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                            <div class="bg-white rounded-xl p-3 shadow-sm text-center"><p class="text-xs text-gray-400 uppercase font-bold">🏆 Top Performing Area</p><p class="text-lg font-black text-[#057A55]">${topRegion.area}</p><p class="text-xs text-gray-500">${formatKg(topRegion.totalKg, 1)} collected</p></div>
+                            <div class="bg-white rounded-xl p-3 shadow-sm text-center"><p class="text-xs text-gray-400 uppercase font-bold">🥇 Top Category Overall</p><p class="text-lg font-black text-[#057A55]">${topCategory[0]}</p><p class="text-xs text-gray-500">${formatKg(topCategory[1], 1)} across all regions</p></div>
+                            <div class="bg-white rounded-xl p-3 shadow-sm text-center"><p class="text-xs text-gray-400 uppercase font-bold">📊 Total Collected (All Regions)</p><p class="text-lg font-black text-[#057A55]">${formatKg(totalRegionKg, 1)}</p><p class="text-xs text-gray-500">Across ${formatNumber(regionPerformanceData.length, 0)} areas</p></div>
+                        </div>
+                        <div><p class="text-xs text-gray-500">Click column headers to sort</p></div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left min-w-[1000px]">
+                            <thead class="bg-gray-50 text-gray-500 text-xs">
+                                <tr><th class="px-4 py-3">#</th><th class="px-4 py-3 sort-btn" onclick="sortRegions('area')">Area ↕</th>
+                                ${wasteCategoriesList.map(cat => `<th class="px-3 py-3 text-center sort-btn" onclick="sortRegions('${cat.name}')"><div class="flex flex-col items-center"><span class="w-3 h-3 rounded-full mb-1" style="background:${cat.color}"></span><span>${cat.short}</span></div></th>`).join('')}
+                                <th class="px-4 py-3 text-right sort-btn" onclick="sortRegions('total')">Total (kg) ↕</th>
+                            </tr>
+                            </thead>
+                            <tbody id="regionTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="regionPagination" class="px-6 py-4 border-t bg-gray-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"></div>
+                </div>
+
+                <!-- Weekly Trends -->
+                <div class="bg-white rounded-[32px] border shadow-sm mb-10">
+                    <div class="p-6 border-b flex flex-wrap justify-between items-center gap-3">
+                        <div><h3 class="font-bold text-gray-800"><i data-lucide="calendar-days" class="inline w-5 h-5 text-[#057A55] mr-2"></i> Weekly Trends</h3></div>
+                        <div class="flex flex-wrap gap-2 items-center">
+                            <div class="flex gap-1"><button onclick="setWeeklyMode('total')" id="weeklyTotalBtn" class="chart-type-btn px-3 py-1 text-xs rounded-lg bg-[#057A55] text-white">Total</button><button onclick="setWeeklyMode('category')" id="weeklyCategoryBtn" class="chart-type-btn px-3 py-1 text-xs rounded-lg bg-white border text-gray-600">Category</button><button onclick="setWeeklyMode('region')" id="weeklyRegionBtn" class="chart-type-btn px-3 py-1 text-xs rounded-lg bg-white border text-gray-600">Region</button></div>
+                            <div class="flex items-center gap-1"><select id="weeklyStartMonth" class="text-xs border rounded-lg px-1 py-1"></select><select id="weeklyStartWeekNum" class="text-xs border rounded-lg px-1 py-1"></select><span>→</span><select id="weeklyEndMonth" class="text-xs border rounded-lg px-1 py-1"></select><select id="weeklyEndWeekNum" class="text-xs border rounded-lg px-1 py-1"></select><button id="applyWeeklyRange" class="px-2 py-1 text-xs rounded-lg bg-[#057A55] text-white">Apply</button></div>
+                        </div>
+                    </div>
+                    <div class="p-6"><canvas id="weeklyTrendsChart" height="120"></canvas></div>
+                </div>
+
+                <!-- Monthly Trends -->
+                <div class="bg-white rounded-[32px] border shadow-sm mb-10">
+                    <div class="p-6 border-b flex flex-wrap justify-between items-center gap-3">
+                        <div><h3 class="font-bold text-gray-800"><i data-lucide="calendar-range" class="inline w-5 h-5 text-[#057A55] mr-2"></i> Monthly Trends</h3></div>
+                        <div class="flex flex-wrap gap-2 items-center">
+                            <div class="flex gap-1"><button onclick="setMonthlyMode('total')" id="monthlyTotalBtn" class="chart-type-btn px-3 py-1 text-xs rounded-lg bg-[#057A55] text-white">Total</button><button onclick="setMonthlyMode('category')" id="monthlyCategoryBtn" class="chart-type-btn px-3 py-1 text-xs rounded-lg bg-white border text-gray-600">Category</button><button onclick="setMonthlyMode('region')" id="monthlyRegionBtn" class="chart-type-btn px-3 py-1 text-xs rounded-lg bg-white border text-gray-600">Region</button></div>
+                            <div class="flex items-center gap-1"><select id="monthStartSelect" class="text-xs border rounded-lg px-2 py-1">${allMonthlyData.map((m, i) => `<option value="${i}" ${selectedMonthlyRange.startIdx === i ? 'selected' : ''}>${m.month}</option>`).join('')}</select><span>→</span><select id="monthEndSelect" class="text-xs border rounded-lg px-2 py-1">${allMonthlyData.map((m, i) => `<option value="${i}" ${selectedMonthlyRange.endIdx === i ? 'selected' : ''}>${m.month}</option>`).join('')}</select><button id="applyMonthRange" class="px-2 py-1 text-xs rounded-lg bg-[#057A55] text-white">Apply</button></div>
+                        </div>
+                    </div>
+                    <div class="p-6"><canvas id="trendsBarChart" height="120"></canvas></div>
+                </div>
+
+                <!-- Yearly Trends -->
+                <div class="bg-white rounded-[32px] border shadow-sm">
+                    <div class="p-6 border-b flex flex-wrap justify-between items-center gap-3">
+                        <div><h3 class="font-bold text-gray-800"><i data-lucide="trending-up" class="inline w-5 h-5 text-[#057A55] mr-2"></i> Yearly Trends</h3></div>
+                        <div class="flex flex-wrap gap-2 items-center">
+                            <div class="flex gap-1"><button onclick="setYearlyMode('total')" id="yearlyTotalBtn" class="chart-type-btn px-3 py-1 text-xs rounded-lg bg-[#057A55] text-white">Total</button><button onclick="setYearlyMode('category')" id="yearlyCategoryBtn" class="chart-type-btn px-3 py-1 text-xs rounded-lg bg-white border text-gray-600">Category</button><button onclick="setYearlyMode('region')" id="yearlyRegionBtn" class="chart-type-btn px-3 py-1 text-xs rounded-lg bg-white border text-gray-600">Region</button></div>
+                            <select id="yearStartSelect" class="text-xs border rounded-lg px-2 py-1">${yearlyTrends.map(y => `<option value="${y.year}" ${selectedYearRange.start === y.year ? 'selected' : ''}>${y.year}</option>`).join('')}</select><span>→</span><select id="yearEndSelect" class="text-xs border rounded-lg px-2 py-1">${yearlyTrends.map(y => `<option value="${y.year}" ${selectedYearRange.end === y.year ? 'selected' : ''}>${y.year}</option>`).join('')}</select><button id="applyYearRange" class="px-2 py-1 text-xs rounded-lg bg-[#057A55] text-white">Apply</button>
+                        </div>
+                    </div>
+                    <div class="p-6"><canvas id="yearlyBarChart" height="120"></canvas></div>
+                </div>
+            `;
+            lucide.createIcons();
+            setTimeout(() => {
+                updateCategoryPieChart(); updateMonthlyChart(); updateWeeklyChart(); updateYearlyChart(); renderRegionTable(); populateWeekSelectors();
+
+                document.getElementById('categoryMonthSelect')?.addEventListener('change', (e) => { currentCategoryMonth = e.target.value; updateCategoryPieChart(); renderDashboard(); });
+                document.getElementById('applyWeeklyRange')?.addEventListener('click', () => { weeklyStartMonth = document.getElementById('weeklyStartMonth').value; weeklyStartWeek = parseInt(document.getElementById('weeklyStartWeekNum').value); weeklyEndMonth = document.getElementById('weeklyEndMonth').value; weeklyEndWeek = parseInt(document.getElementById('weeklyEndWeekNum').value); updateWeeklyChart(); showToast(`Weekly range updated`, 'info'); });
+                document.getElementById('applyMonthRange')?.addEventListener('click', () => { const s = parseInt(document.getElementById('monthStartSelect').value); const e = parseInt(document.getElementById('monthEndSelect').value); if (s <= e) { selectedMonthlyRange = { startIdx: s, endIdx: e }; updateMonthlyChart(); showToast(`Showing ${allMonthlyData[s].month} to ${allMonthlyData[e].month}`, 'info'); } else showToast('Invalid range', 'error'); });
+                document.getElementById('applyYearRange')?.addEventListener('click', () => { selectedYearRange = { start: document.getElementById('yearStartSelect').value, end: document.getElementById('yearEndSelect').value }; updateYearlyChart(); showToast(`Yearly data updated`, 'info'); });
+            }, 50);
+        }
+
+        function setMonthlyMode(mode) { monthlyChartMode = mode; updateMonthlyChart(); document.querySelectorAll('#monthlyTotalBtn, #monthlyCategoryBtn, #monthlyRegionBtn').forEach(btn => btn.classList.remove('bg-[#057A55]', 'text-white')); document.querySelectorAll('#monthlyTotalBtn, #monthlyCategoryBtn, #monthlyRegionBtn').forEach(btn => btn.classList.add('bg-white', 'border', 'text-gray-600')); document.getElementById(`monthly${mode.charAt(0).toUpperCase() + mode.slice(1)}Btn`)?.classList.add('bg-[#057A55]', 'text-white'); showToast(`Monthly view: ${mode === 'total' ? 'Total Recycled & Submissions' : mode === 'category' ? 'Category Breakdown (6 categories)' : 'Region Comparison'}`, 'info'); }
+        function setWeeklyMode(mode) { weeklyChartMode = mode; updateWeeklyChart(); document.querySelectorAll('#weeklyTotalBtn, #weeklyCategoryBtn, #weeklyRegionBtn').forEach(btn => btn.classList.remove('bg-[#057A55]', 'text-white')); document.querySelectorAll('#weeklyTotalBtn, #weeklyCategoryBtn, #weeklyRegionBtn').forEach(btn => btn.classList.add('bg-white', 'border', 'text-gray-600')); document.getElementById(`weekly${mode.charAt(0).toUpperCase() + mode.slice(1)}Btn`)?.classList.add('bg-[#057A55]', 'text-white'); showToast(`Weekly view: ${mode === 'total' ? 'Total Trends' : mode === 'category' ? 'All 6 Categories Trend' : 'Region Comparison'}`, 'info'); }
+        function setYearlyMode(mode) { yearlyChartMode = mode; updateYearlyChart(); document.querySelectorAll('#yearlyTotalBtn, #yearlyCategoryBtn, #yearlyRegionBtn').forEach(btn => btn.classList.remove('bg-[#057A55]', 'text-white')); document.querySelectorAll('#yearlyTotalBtn, #yearlyCategoryBtn, #yearlyRegionBtn').forEach(btn => btn.classList.add('bg-white', 'border', 'text-gray-600')); document.getElementById(`yearly${mode.charAt(0).toUpperCase() + mode.slice(1)}Btn`)?.classList.add('bg-[#057A55]', 'text-white'); showToast(`Yearly view: ${mode === 'total' ? 'Total Performance' : mode === 'category' ? 'Category Averages' : 'Region Totals'}`, 'info'); }
+
+        // Make functions globally available for onclick handlers
+        window.sortRegions = sortRegions;
+        window.changeRegionPage = changeRegionPage;
+        window.setMonthlyMode = setMonthlyMode;
+        window.setWeeklyMode = setWeeklyMode;
+        window.setYearlyMode = setYearlyMode;
+
+        // UPDATED: Proper logout function that uses the auth.js logout
+        window.handleLogout = () => {
+            if (confirm("Are you sure you want to logout?")) {
+                showToast('Logging out...', 'info');
+                setTimeout(() => {
+                    // Call the global logout function from auth.js
+                    if (typeof logout === 'function') {
+                        logout();
+                    } else {
+                        // Fallback if auth.js logout is not available
+                        localStorage.removeItem("token");
+                        localStorage.removeItem("loggedInUser");
+                        localStorage.removeItem("userRole");
+                        window.location.href = "login.html";
+                    }
+                }, 500);
+            }
+        };
+
+        // Show coming soon message
+        window.showComingSoon = showComingSoon;
+    </script>
+</body>
+
+</html>

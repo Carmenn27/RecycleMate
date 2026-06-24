@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate - Join the Movement</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        .bg-image-panel {
+            background-image: linear-gradient(rgba(23, 110, 87, 0.85), rgba(3, 41, 31, 0.95)), 
+                              url('images/register.jpg'); 
+            background-size: cover;
+            background-position: center;
+        }
+
+        .custom-input:focus {
+            border-color: #057A55;
+            background-color: white;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(5, 122, 85, 0.1);
+        }
+
+        .role-option input:checked + div {
+            background-color: #057A55;
+            color: white;
+            border-color: #057A55;
+        }
+
+        #collectorFields {
+            transition: all 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-0 md:p-6">
+
+    <div class="flex flex-col md:flex-row w-full max-w-[1200px] min-h-[850px] bg-white shadow-2xl overflow-hidden rounded-none md:rounded-[40px]">
+        
+        <div class="w-full md:w-1/2 bg-image-panel p-10 md:p-16 flex flex-col justify-between text-white relative">
+            <div class="flex items-center gap-2 mb-12">
+                <div class="bg-white/20 p-2 rounded-lg backdrop-blur-sm">
+                    <i data-lucide="leaf" class="w-6 h-6 text-green-400"></i>
+                </div>
+                <span class="font-bold text-lg tracking-tight">RecycleMate</span>
+            </div>
+
+            <div class="relative z-10">
+                <h1 class="text-6xl md:text-7xl font-extrabold leading-[1.1] mb-6">
+                    Join the <br><span class="text-green-400">movement.</span>
+                </h1>
+                <p class="text-gray-300 text-lg max-w-sm leading-relaxed">
+                    Turn your sustainable actions into tangible rewards. Be part of a global ecosystem dedicated to the planet's vitality.
+                </p>
+            </div>
+
+            <div class="flex gap-4 mt-12">
+                <div class="flex-1 bg-white/10 backdrop-blur-md border border-white/10 p-5 rounded-2xl">
+                    <div class="text-3xl font-bold text-green-400">12.4k</div>
+                    <div class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Tons Recycled</div>
+                </div>
+                <div class="flex-1 bg-white/10 backdrop-blur-md border border-white/10 p-5 rounded-2xl">
+                    <div class="text-3xl font-bold text-green-400">$2.1M</div>
+                    <div class="text-[10px] uppercase tracking-widest font-bold text-gray-400">Rewards Paid</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full md:w-1/2 p-10 md:p-16 flex flex-col justify-between bg-white">
+            
+            <div class="flex-grow">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-2">Create your account</h2>
+                <p class="text-gray-500 mb-6">Start your environmental journey today.</p>
+
+                <div class="mb-8">
+                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 px-1">I am a...</label>
+                    <div class="grid grid-cols-2 gap-3 bg-gray-50 p-1.5 rounded-2xl border border-gray-100">
+                        <label class="role-option cursor-pointer">
+                            <input type="radio" name="role" value="collector" class="hidden" checked onchange="toggleCollectorFields(true)">
+                            <div class="flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-gray-500 transition-all border border-transparent">
+                                <i data-lucide="truck" class="w-4 h-4"></i> Collector
+                            </div>
+                        </label>
+                        <label class="role-option cursor-pointer">
+                            <input type="radio" name="role" value="admin" class="hidden" onchange="toggleCollectorFields(false)">
+                            <div class="flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold text-gray-500 transition-all border border-transparent">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i> Admin
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <form id="registerForm" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Full Name</label>
+                            <div class="relative">
+                                <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                                <input type="text" id="nameInput" required placeholder="John Doe" class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input transition-all">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Email Address</label>
+                            <div class="relative">
+                                <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                                <input type="email" id="emailInput" required placeholder="name@email.com" class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="collectorFields" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Vehicle Type</label>
+                            <div class="relative">
+                                <i data-lucide="component" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                                <select id="vehicleType" class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input transition-all appearance-none text-gray-600">
+                                    <option value="">Select Type</option>
+                                    <option value="car">Car / Pickup</option>
+                                    <option value="lorry">Lorry (3-Ton)</option>
+                                    <option value="van">Van</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Vehicle Plate No.</label>
+                            <div class="relative">
+                                <i data-lucide="hash" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                                <input type="text" id="vehicleNum" placeholder="ABC 1234" class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input transition-all uppercase">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Password</label>
+                            <div class="relative">
+                                <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                                <input type="password" id="passwordInput" required placeholder="••••••••" class="w-full pl-12 pr-12 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input transition-all">
+                                <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 cursor-pointer" id="togglePassword">
+                                    <i data-lucide="eye" class="w-5 h-5"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Phone Number</label>
+                            <div class="relative">
+                                <i data-lucide="phone" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                                <input type="tel" id="phoneInput" required placeholder="+60 12-345 6789" class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input transition-all">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p id="passwordHint" class="text-[10px] px-1 text-gray-400 font-medium">
+                        Min 8 characters (Letter, Number, Special Character).
+                    </p>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2 px-1">Primary Address</label>
+                        <div class="relative">
+                            <i data-lucide="map-pin" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-300"></i>
+                            <input type="text" id="addressInput" required placeholder="123 Eco Street, Green City" class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-transparent rounded-2xl custom-input transition-all">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-[#057A55] hover:bg-[#046c4e] text-white font-bold py-5 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-lg active:scale-[0.98] mt-4">
+                        Create Account
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </form>
+            </div>
+
+            <div class="mt-8">
+                <p class="text-center text-sm text-gray-500">
+                    Already have an account? <a href="login.html" class="text-green-700 font-bold hover:underline">Login here</a>
+                </p>
+                <p class="text-[9px] text-center font-bold text-gray-300 uppercase tracking-tighter mt-6">
+                    © 2024 Veridian Modern. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const collectorFields = document.getElementById('collectorFields');
+        const vehicleType = document.getElementById('vehicleType');
+        const vehicleNum = document.getElementById('vehicleNum');
+
+        // Logic to show/hide vehicle fields
+        function toggleCollectorFields(show) {
+            if (show) {
+                collectorFields.classList.remove('hidden');
+                vehicleType.required = true;
+                vehicleNum.required = true;
+            } else {
+                collectorFields.classList.add('hidden');
+                vehicleType.required = false;
+                vehicleNum.required = false;
+                vehicleType.value = "";
+                vehicleNum.value = "";
+            }
+        }
+
+        // Form Logic
+        const registerForm = document.getElementById('registerForm');
+        const passwordInput = document.getElementById('passwordInput');
+        const toggleBtn = document.getElementById('togglePassword');
+        const passwordHint = document.getElementById('passwordHint');
+        const secureRegex = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$/;
+
+        toggleBtn.onclick = () => {
+            const isPass = passwordInput.type === 'password';
+            passwordInput.type = isPass ? 'text' : 'password';
+            toggleBtn.innerHTML = isPass ? '<i data-lucide="eye-off" class="w-5 h-5"></i>' : '<i data-lucide="eye" class="w-5 h-5"></i>';
+            lucide.createIcons();
+        };
+
+        passwordInput.oninput = () => {
+            if (secureRegex.test(passwordInput.value)) {
+                passwordHint.className = "text-[10px] px-1 text-green-600 font-medium";
+                passwordHint.innerText = "Strong password!";
+            } else {
+                passwordHint.className = "text-[10px] px-1 text-red-500 font-medium";
+                passwordHint.innerText = "Min 8 characters (Letter, Number, Special Character).";
+            }
+        };
+
+        registerForm.onsubmit = (e) => {
+            if (!secureRegex.test(passwordInput.value)) {
+                e.preventDefault();
+                alert("Please use a stronger password.");
+                passwordInput.focus();
+            }
+        };
+    </script>
+</body>
+</html>

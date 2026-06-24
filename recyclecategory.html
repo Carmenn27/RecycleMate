@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | Waste Categories & Rewards</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+        }
+
+        .category-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        .active-tab {
+            background: #057A55;
+            color: white;
+            box-shadow: 0 4px 8px rgba(5, 122, 85, 0.2);
+        }
+
+        .tab-inactive {
+            background: white;
+            color: #374151;
+            border: 1px solid #E5E7EB;
+        }
+
+        .tab-inactive:hover {
+            background: #F9FAFB;
+            border-color: #057A55;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #E2E8F0;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #057A55;
+            border-radius: 10px;
+        }
+
+        .gradient-paper {
+            background: linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%);
+        }
+
+        .gradient-plastic {
+            background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%);
+        }
+
+        .gradient-metal {
+            background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
+        }
+
+        .gradient-glass {
+            background: linear-gradient(135deg, #78350F 0%, #92400E 100%);
+        }
+
+        .gradient-electronics {
+            background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
+        }
+
+        .gradient-appliances {
+            background: linear-gradient(135deg, #EF4444 0%, #F87171 100%);
+        }
+
+        .gradient-furniture {
+            background: linear-gradient(135deg, #14B8A6 0%, #5EEAD4 100%);
+        }
+
+        .gradient-default {
+            background: linear-gradient(135deg, #057A55 0%, #0A9C7A 100%);
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-[#A7F3D0] via-[#F8FAFC] to-[#A7F3D0] min-h-screen flex">
+
+    <!-- SIDEBAR -->
+    <aside
+        class="w-64 bg-white/95 backdrop-blur-sm border-r border-gray-100 flex flex-col p-6 hidden md:flex fixed h-full shadow-sm z-10">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-[#057A55] rounded-lg flex items-center justify-center shadow-md">
+                <i data-lucide="leaf" class="text-white w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-800 leading-none">RecycleMate</h1>
+                <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Green Member</span>
+            </div>
+        </div>
+
+        <nav class="space-y-1 flex-1">
+            <a href="dashboard.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i> Dashboard
+            </a>
+
+            <a href="schedule.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="calendar-range" class="w-5 h-5"></i> Pickup Scheduler
+            </a>
+
+            <a href="recyclecategory.html"
+                class="flex items-center gap-3 px-4 py-3 bg-[#EBF5F1] text-[#057A55] rounded-xl font-semibold transition">
+                <i data-lucide="trash-2" class="w-5 h-5"></i> Waste Categories
+            </a>
+
+            <a href="reward.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="award" class="w-5 h-5"></i> Rewards
+            </a>
+
+            <a href="history.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="history" class="w-5 h-5"></i> History
+            </a>
+
+            <a href="setting.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="settings" class="w-5 h-5"></i> Settings
+            </a>
+        </nav>
+
+        <div class="px-2 mb-6 pb-4 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                    <span id="sidebarUserInitial">U</span>
+                </div>
+                <div>
+                    <p id="sidebarUserName" class="font-bold text-gray-800 text-sm">Loading...</p>
+                    <p class="text-[9px] text-green-600">⭐ <span id="sidebarUserPoints">0</span> pts</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto space-y-4">
+            <a href="recyclingentry.html"
+                class="w-full bg-[#057A55] text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-green-100 hover:bg-[#046c4e] transition">
+                <i data-lucide="camera" class="w-5 h-5"></i> Capture Proof
+            </a>
+            <button onclick="logout()"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-red-500 transition w-full">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 md:ml-64 p-4 md:p-10 overflow-y-auto">
+
+        <!-- Page Title -->
+        <div class="mb-8">
+            <p class="text-[#057A55] font-bold text-xs uppercase tracking-widest mb-1">Waste Sorting Guide</p>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800">
+                Waste <span class="text-[#057A55]">Categories</span>
+            </h2>
+            <p class="text-gray-500 text-sm mt-2 max-w-2xl">
+                Learn how to sort your waste correctly. Each category has specific guidelines to maximize recycling
+                impact.
+            </p>
+        </div>
+
+        <!-- Search -->
+        <div class="bg-white/80 backdrop-blur-sm p-4 rounded-2xl shadow-sm border border-gray-100 mb-6">
+            <div class="relative">
+                <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5"></i>
+                <input type="text" id="searchInput" placeholder="Search waste categories..."
+                    class="w-full pl-12 pr-4 py-3 bg-gray-50 rounded-xl border border-gray-100 focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap gap-4 mb-8 border-b border-gray-200 pb-2">
+            <button id="btnCollectable" onclick="switchTab('collectable')"
+                class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 shadow-sm active-tab">
+                <i data-lucide="check-circle" class="w-4 h-4"></i> Collectable Items
+            </button>
+
+            <button id="btnNonCollectable" onclick="switchTab('noncollectable')"
+                class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 shadow-sm tab-inactive">
+                <i data-lucide="x-circle" class="w-4 h-4"></i> Non-Collectable
+            </button>
+        </div>
+
+        <!-- Loading Message -->
+        <div id="loadingBox"
+            class="bg-white rounded-2xl p-8 text-center text-gray-500 shadow-sm border border-gray-100">
+            <i data-lucide="loader-circle" class="w-10 h-10 mx-auto mb-3 animate-spin text-[#057A55]"></i>
+            <p class="font-semibold">Loading waste categories from database...</p>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorBox" class="hidden bg-red-50 border border-red-200 rounded-2xl p-6 text-red-700 mb-8">
+            <div class="flex items-center gap-3">
+                <i data-lucide="alert-circle" class="w-6 h-6"></i>
+                <div>
+                    <p class="font-bold">Cannot load waste categories.</p>
+                    <p id="errorText" class="text-sm">Please make sure Node.js server is running.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Content -->
+        <div id="dynamicContent" class="transition-all duration-300"></div>
+
+    </main>
+
+    <script>
+
+        // At the beginning of your script, after auth.js is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if user is logged in
+            if (!requireAuth()) return;
+
+            // Setup multi-tab session monitoring - ADD THIS LINE
+            if (typeof setupSessionMonitor === 'function') {
+                setupSessionMonitor();
+            }
+
+            // For user pages - only regular users
+            if (!requireRole(['user'])) return;
+
+            // Display user info in sidebar
+            displayUserInfo();
+
+            // THEN all your existing page initialization code
+            lucide.createIcons();
+            // ... rest of your code
+        });
+        lucide.createIcons();
+
+        const API_URL = "/api/waste-categories";
+
+        let userPoints = 2450;
+        let allCategories = [];
+        let collectableItems = [];
+        let nonCollectableItems = [];
+        let currentTab = "collectable";
+        let currentSearch = "";
+
+        function updatePointsUI() {
+            const pointsSpan = document.getElementById("globalPointsBalance");
+            if (pointsSpan) {
+                pointsSpan.innerText = userPoints;
+            }
+        }
+
+        function escapeHtml(value) {
+            if (value === null || value === undefined) return "";
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function getCategoryStyle(categoryName, categoryType) {
+            const name = String(categoryName || "").toLowerCase();
+
+            if (categoryType === "Non-Collectable") {
+                if (name.includes("hazardous")) {
+                    return {
+                        gradient: "bg-red-50",
+                        bgLight: "bg-red-50",
+                        borderColor: "border-red-200",
+                        textColor: "text-red-700"
+                    };
+                }
+
+                return {
+                    gradient: "bg-gray-100",
+                    bgLight: "bg-gray-50",
+                    borderColor: "border-gray-200",
+                    textColor: "text-gray-600"
+                };
+            }
+
+            if (name.includes("paper") || name.includes("cardboard")) {
+                return {
+                    gradient: "gradient-paper",
+                    bgLight: "bg-blue-50",
+                    borderColor: "border-blue-200",
+                    textColor: "text-blue-700"
+                };
+            }
+
+            if (name.includes("plastic")) {
+                return {
+                    gradient: "gradient-plastic",
+                    bgLight: "bg-orange-50",
+                    borderColor: "border-orange-200",
+                    textColor: "text-orange-700"
+                };
+            }
+
+            if (name.includes("metal")) {
+                return {
+                    gradient: "gradient-metal",
+                    bgLight: "bg-amber-50",
+                    borderColor: "border-amber-200",
+                    textColor: "text-amber-700"
+                };
+            }
+
+            if (name.includes("glass")) {
+                return {
+                    gradient: "gradient-glass",
+                    bgLight: "bg-amber-50",
+                    borderColor: "border-amber-200",
+                    textColor: "text-amber-800"
+                };
+            }
+
+            if (name.includes("electronic") || name.includes("e-waste")) {
+                return {
+                    gradient: "gradient-electronics",
+                    bgLight: "bg-purple-50",
+                    borderColor: "border-purple-200",
+                    textColor: "text-purple-700"
+                };
+            }
+
+            if (name.includes("appliance")) {
+                return {
+                    gradient: "gradient-appliances",
+                    bgLight: "bg-red-50",
+                    borderColor: "border-red-200",
+                    textColor: "text-red-700"
+                };
+            }
+
+            if (name.includes("furniture")) {
+                return {
+                    gradient: "gradient-furniture",
+                    bgLight: "bg-teal-50",
+                    borderColor: "border-teal-200",
+                    textColor: "text-teal-700"
+                };
+            }
+
+            return {
+                gradient: "gradient-default",
+                bgLight: "bg-green-50",
+                borderColor: "border-green-200",
+                textColor: "text-green-700"
+            };
+        }
+
+        function normalizeCategory(row) {
+            const style = getCategoryStyle(row.category_name, row.category_type);
+
+            return {
+                id: row.category_id,
+                category: row.category_name,
+                name: row.category_name,
+                type: row.category_type,
+                items: row.description || "",
+                description: row.description || "",
+                examples: row.examples || "No example provided",
+                tip: row.eco_tip || "Recycle responsibly and keep items clean.",
+                reason: row.reason || row.description || "This item is currently not accepted.",
+                ratePerKg: `${row.points_per_kg || 0} pts/kg`,
+                pointsPerKg: row.points_per_kg || 0,
+                icon: row.icon || getDefaultIcon(row.category_name, row.category_type),
+                gradient: style.gradient,
+                bgLight: style.bgLight,
+                borderColor: style.borderColor,
+                textColor: style.textColor
+            };
+        }
+
+        function getDefaultIcon(categoryName, categoryType) {
+            const name = String(categoryName || "").toLowerCase();
+
+            if (categoryType === "Non-Collectable") {
+                if (name.includes("ceramic")) return "coffee";
+                if (name.includes("mirror") || name.includes("window")) return "eye";
+                if (name.includes("battery")) return "battery";
+                if (name.includes("food")) return "pizza";
+                if (name.includes("styrofoam")) return "package";
+                if (name.includes("bag") || name.includes("film")) return "shopping-bag";
+                if (name.includes("hazardous")) return "alert-triangle";
+                if (name.includes("mattress")) return "bed";
+                return "x-circle";
+            }
+
+            if (name.includes("paper") || name.includes("cardboard")) return "file-text";
+            if (name.includes("plastic")) return "droplets";
+            if (name.includes("metal")) return "beer";
+            if (name.includes("glass")) return "wine";
+            if (name.includes("electronic") || name.includes("e-waste")) return "smartphone";
+            if (name.includes("appliance")) return "refrigerator";
+            if (name.includes("furniture")) return "armchair";
+
+            return "recycle";
+        }
+
+        async function loadWasteCategories() {
+            const loadingBox = document.getElementById("loadingBox");
+            const errorBox = document.getElementById("errorBox");
+            const errorText = document.getElementById("errorText");
+
+            try {
+                loadingBox.classList.remove("hidden");
+                errorBox.classList.add("hidden");
+
+                const response = await fetch(API_URL);
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "Failed to load waste categories.");
+                }
+
+                allCategories = result.categories.map(normalizeCategory);
+
+                collectableItems = allCategories.filter(item => item.type === "Collectable");
+                nonCollectableItems = allCategories.filter(item => item.type === "Non-Collectable");
+
+                loadingBox.classList.add("hidden");
+                renderCurrentContent();
+
+            } catch (error) {
+                console.error(error);
+
+                loadingBox.classList.add("hidden");
+                errorBox.classList.remove("hidden");
+                errorText.innerText = error.message || "Please make sure Node.js server is running.";
+
+                document.getElementById("dynamicContent").innerHTML = "";
+            }
+        }
+
+        function renderCollectable(searchTerm = "") {
+            const filtered = collectableItems.filter(item =>
+                item.category.toLowerCase().includes(searchTerm) ||
+                item.items.toLowerCase().includes(searchTerm) ||
+                item.examples.toLowerCase().includes(searchTerm) ||
+                item.tip.toLowerCase().includes(searchTerm)
+            );
+
+            return `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${filtered.map(item => `
+                        <div class="category-card bg-white rounded-2xl shadow-sm border ${item.borderColor} overflow-hidden hover:shadow-xl transition-all">
+                            <div class="${item.gradient} p-5 text-white">
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                                        <i data-lucide="${escapeHtml(item.icon)}" class="w-7 h-7"></i>
+                                    </div>
+                                    <span class="text-sm font-bold bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm">
+                                        ${escapeHtml(item.ratePerKg)}
+                                    </span>
+                                </div>
+                                <h3 class="text-xl font-bold">${escapeHtml(item.category)}</h3>
+                            </div>
+
+                            <div class="p-5">
+                                <p class="text-gray-600 text-sm mb-3 leading-relaxed">${escapeHtml(item.items)}</p>
+
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <span class="text-xs bg-gray-100 px-2 py-1 rounded-full text-gray-600">
+                                        📦 ${escapeHtml(item.examples)}
+                                    </span>
+                                </div>
+
+                                <div class="mt-3 p-3 ${item.bgLight} rounded-xl">
+                                    <p class="text-xs ${item.textColor} flex items-center gap-2">
+                                        <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                                        <span class="font-medium">Eco Tip:</span>
+                                        ${escapeHtml(item.tip)}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join("")}
+                </div>
+
+                ${filtered.length === 0 ? `
+                    <div class="bg-gray-50 rounded-2xl p-12 text-center text-gray-500">
+                        <i data-lucide="search" class="w-12 h-12 mx-auto mb-3 text-gray-300"></i>
+                        <p>No collectable items match your search.</p>
+                    </div>
+                ` : ""}
+            `;
+        }
+
+        function renderNonCollectable(searchTerm = "") {
+            const filtered = nonCollectableItems.filter(item =>
+                item.name.toLowerCase().includes(searchTerm) ||
+                item.description.toLowerCase().includes(searchTerm) ||
+                item.reason.toLowerCase().includes(searchTerm)
+            );
+
+            return `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${filtered.map(item => `
+                        <div class="bg-white rounded-2xl shadow-sm border ${item.borderColor} overflow-hidden hover:shadow-xl transition-all category-card">
+                            <div class="bg-gray-100 p-5 ${item.bgLight} border-b ${item.borderColor}">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="w-14 h-14 ${item.bgLight} rounded-xl flex items-center justify-center border ${item.borderColor}">
+                                        <i data-lucide="${escapeHtml(item.icon)}" class="w-7 h-7 ${item.textColor}"></i>
+                                    </div>
+                                    <span class="text-xs font-bold text-gray-400 bg-white/50 px-2 py-0.5 rounded-full">
+                                        Not Recyclable
+                                    </span>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-800">${escapeHtml(item.name)}</h3>
+                            </div>
+
+                            <div class="p-5">
+                                <p class="text-gray-600 text-sm leading-relaxed">${escapeHtml(item.description)}</p>
+
+                                <div class="mt-4 p-3 bg-gray-50 rounded-xl">
+                                    <p class="text-xs ${item.textColor} flex items-center gap-2">
+                                        <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                                        <span class="font-medium">Why?</span>
+                                        ${escapeHtml(item.reason)}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join("")}
+                </div>
+
+                ${filtered.length === 0 ? `
+                    <div class="bg-gray-50 rounded-2xl p-12 text-center text-gray-500">
+                        <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-3 text-gray-300"></i>
+                        <p>No non-collectable items match your search.</p>
+                    </div>
+                ` : ""}
+            `;
+        }
+
+        window.switchTab = function (tabId) {
+            currentTab = tabId;
+
+            const btnCol = document.getElementById("btnCollectable");
+            const btnNon = document.getElementById("btnNonCollectable");
+
+            const inactiveClass = "tab-inactive";
+            const activeClass = "active-tab";
+
+            btnCol.classList.remove(activeClass);
+            btnCol.classList.add(inactiveClass);
+
+            btnNon.classList.remove(activeClass);
+            btnNon.classList.add(inactiveClass);
+
+            if (tabId === "collectable") {
+                btnCol.classList.remove(inactiveClass);
+                btnCol.classList.add(activeClass);
+            }
+
+            if (tabId === "noncollectable") {
+                btnNon.classList.remove(inactiveClass);
+                btnNon.classList.add(activeClass);
+            }
+
+            renderCurrentContent();
+        };
+
+        function renderCurrentContent() {
+            const container = document.getElementById("dynamicContent");
+            if (!container) return;
+
+            let html = "";
+
+            if (currentTab === "collectable") {
+                html = renderCollectable(currentSearch.toLowerCase());
+            } else {
+                html = renderNonCollectable(currentSearch.toLowerCase());
+            }
+
+            container.innerHTML = html;
+
+            setTimeout(() => {
+                if (window.lucide) {
+                    lucide.createIcons();
+                }
+            }, 10);
+        }
+
+        function setupSearch() {
+            const searchInput = document.getElementById("searchInput");
+
+            if (searchInput) {
+                searchInput.addEventListener("input", (e) => {
+                    currentSearch = e.target.value;
+                    renderCurrentContent();
+                });
+            }
+        }
+
+        window.simulateQuickCapture = function () {
+            showToast("📸 Camera ready! Snap a photo of your sorted waste to verify & earn bonus points.", "success");
+            userPoints += 50;
+            updatePointsUI();
+            showToast("✨ +50 bonus points for using Capture Proof (demo)", "success");
+        };
+
+        function showToast(message, type = "success") {
+            const toast = document.createElement("div");
+
+            toast.className = `
+                fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm
+                ${type === "success" ? "bg-[#057A55]" : "bg-red-500"}
+            `;
+
+            toast.innerHTML = `
+                <i data-lucide="${type === "success" ? "check-circle" : "alert-circle"}" class="w-5 h-5"></i>
+                ${escapeHtml(message)}
+            `;
+
+            document.body.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        window.logout = function () {
+            if (confirm("Are you sure you want to logout?")) {
+                ocalStorage.removeItem("token");
+                localStorage.removeItem("loggedInUser");
+                window.location.href = "login.html";
+            }
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            updatePointsUI();
+            setupSearch();
+            switchTab("collectable");
+            loadWasteCategories();
+        });
+    </script>
+
+</body>
+
+</html>

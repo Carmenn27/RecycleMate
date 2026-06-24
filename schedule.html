@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | Pickup Scheduler</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+        }
+
+        .calendar-day {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 8px;
+            border-radius: 20px;
+            background: white;
+            border: 2px solid #E5E7EB;
+            min-width: 75px;
+        }
+
+        .calendar-day:hover:not(.disabled):not(.selected) {
+            background: #F0FDF4;
+            border-color: #057A55;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px -12px rgba(5, 122, 85, 0.3);
+        }
+
+        .calendar-day.selected {
+            background: #057A55;
+            border-color: #057A55;
+            color: white;
+            box-shadow: 0 8px 25px -8px rgba(5, 122, 85, 0.5);
+            transform: scale(1.02);
+        }
+
+        .calendar-day.selected .date-num {
+            color: white;
+            font-weight: 800;
+        }
+
+        .calendar-day.selected .date-weekday {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .calendar-day.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: #F3F4F6;
+            border-color: #E5E7EB;
+        }
+
+        .calendar-day.disabled:hover {
+            transform: none;
+            box-shadow: none;
+            background: #F3F4F6;
+        }
+
+        .date-num {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1F2937;
+        }
+
+        .date-weekday {
+            font-size: 10px;
+            font-weight: 600;
+            color: #9CA3AF;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cat-btn {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 2px solid #E2E8F0;
+            background: white;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .cat-btn:hover:not(.cat-active) {
+            border-color: #057A55;
+            background: #F0FDF4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(5, 122, 85, 0.15);
+        }
+
+        .cat-active {
+            background: #057A55 !important;
+            border-color: #057A55 !important;
+            color: white !important;
+            box-shadow: 0 4px 14px rgba(5, 122, 85, 0.35);
+        }
+
+        .cat-active i {
+            color: white !important;
+        }
+
+        .cat-active span {
+            color: white !important;
+        }
+
+        .vol-btn {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 2px solid #E2E8F0;
+            background: white;
+        }
+
+        .vol-btn:hover:not(.vol-active) {
+            border-color: #057A55;
+            background: #F0FDF4;
+            transform: translateY(-2px);
+        }
+
+        .vol-active {
+            background: #057A55 !important;
+            border-color: #057A55 !important;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(5, 122, 85, 0.3);
+        }
+
+        .slot-btn {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 2px solid #E2E8F0;
+            background: white;
+        }
+
+        .slot-btn:hover:not(.slot-active) {
+            border-color: #057A55;
+            background: #F0FDF4;
+            transform: translateY(-2px);
+        }
+
+        .slot-active {
+            background: #057A55 !important;
+            border-color: #057A55 !important;
+            color: white !important;
+            box-shadow: 0 4px 14px rgba(5, 122, 85, 0.3);
+        }
+
+        .slot-active i {
+            color: white !important;
+        }
+
+        .tab-btn {
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: #057A55;
+            color: white;
+            box-shadow: 0 2px 8px rgba(5, 122, 85, 0.2);
+        }
+
+        .filter-btn {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: #057A55;
+            color: white;
+            border-color: #057A55;
+        }
+
+        .address-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .address-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .delete-address-btn {
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .address-card:hover .delete-address-btn {
+            opacity: 1;
+        }
+
+        .stat-card {
+            transition: all 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .request-card {
+            transition: all 0.2s;
+        }
+
+        .request-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-[#A7F3D0] via-[#F8FAFC] to-[#A7F3D0] min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside
+        class="w-64 bg-white/95 backdrop-blur-sm border-r border-gray-100 flex flex-col p-6 hidden md:flex fixed h-full shadow-sm z-10">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-[#057A55] rounded-lg flex items-center justify-center shadow-md">
+                <i data-lucide="leaf" class="text-white w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-800 leading-none">RecycleMate</h1>
+                <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Green Member</span>
+            </div>
+        </div>
+
+        <nav class="space-y-1 flex-1">
+            <a href="dashboard.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i> Dashboard
+            </a>
+            <a href="schedule.html"
+                class="flex items-center gap-3 px-4 py-3 bg-[#EBF5F1] text-[#057A55] rounded-xl font-semibold transition">
+                <i data-lucide="calendar-range" class="w-5 h-5"></i> Pickup Scheduler
+            </a>
+            <a href="recyclecategory.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="trash-2" class="w-5 h-5"></i> Waste Categories
+            </a>
+            <a href="reward.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="award" class="w-5 h-5"></i> Rewards
+            </a>
+            <a href="history.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="history" class="w-5 h-5"></i> History
+            </a>
+            <a href="setting.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="settings" class="w-5 h-5"></i> Settings
+            </a>
+        </nav>
+
+        <!-- User Info Section -->
+        <div class="px-2 mb-6 pb-4 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                    <span id="sidebarUserInitial">U</span>
+                </div>
+                <div>
+                    <p id="sidebarUserName" class="font-bold text-gray-800 text-sm">Loading...</p>
+                    <p class="text-[9px] text-green-600">⭐ <span id="sidebarUserPoints">0</span> pts</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto space-y-4">
+            <a href="recyclingentry.html"
+                class="w-full bg-[#057A55] text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-green-100 hover:bg-[#046c4e] transition">
+                <i data-lucide="camera" class="w-5 h-5"></i> Capture Proof
+            </a>
+            <button onclick="handleLogout()"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-red-500 transition w-full">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 md:ml-64 p-4 md:p-10 overflow-y-auto">
+        <div class="mb-8">
+            <p class="text-[#057A55] font-bold text-xs uppercase tracking-widest mb-1">Schedule Your Pickup</p>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Pickup <span
+                    class="text-[#057A55]">Scheduler</span></h2>
+            <p class="text-gray-500 text-sm mt-2">Schedule a new pickup or track your existing requests.</p>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="flex gap-3 mb-8">
+            <button id="scheduleTabBtn"
+                class="tab-btn active px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 shadow-sm bg-[#057A55] text-white">
+                <i data-lucide="calendar-plus" class="w-4 h-4"></i> Schedule New Pickup
+            </button>
+            <button id="upcomingTabBtn"
+                class="tab-btn px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 shadow-sm bg-white text-gray-600 border border-gray-200">
+                <i data-lucide="list" class="w-4 h-4"></i> Request Update
+            </button>
+        </div>
+
+        <!-- Schedule New Pickup Section -->
+        <div id="scheduleSection" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div class="lg:col-span-5 space-y-6">
+
+                <!-- Location -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-green-100 rounded-xl flex items-center justify-center">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-[#057A55]"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Pickup Location</p>
+                            <p class="text-[11px] text-gray-500">Select where we should collect your recyclables</p>
+                        </div>
+                    </div>
+
+                    <div id="addressList" class="space-y-3 mb-4 max-h-64 overflow-y-auto pr-1"></div>
+
+                    <button id="addAddressBtn"
+                        class="w-full mt-2 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 border-2 border-dashed border-gray-300 text-gray-500 hover:border-[#057A55] hover:text-[#057A55] transition">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Add New Address
+                    </button>
+                </div>
+
+                <!-- Categories -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div class="flex items-center gap-2 mb-5">
+                        <div class="w-8 h-8 bg-green-100 rounded-xl flex items-center justify-center">
+                            <i data-lucide="recycle" class="w-4 h-4 text-[#057A55]"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">What are you recycling?
+                            </p>
+                            <p class="text-[11px] text-gray-500">Select all that apply</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="toggleCategory(this)"
+                            class="cat-btn cat-active p-3 rounded-xl flex flex-col items-center gap-2 transition">
+                            <i data-lucide="newspaper" class="w-5 h-5 text-gray-700"></i>
+                            <span class="text-[11px] font-semibold text-gray-700">Paper & Cardboard</span>
+                        </button>
+                        <button onclick="toggleCategory(this)"
+                            class="cat-btn p-3 rounded-xl flex flex-col items-center gap-2 transition">
+                            <i data-lucide="droplets" class="w-5 h-5 text-gray-700"></i>
+                            <span class="text-[11px] font-semibold text-gray-700">Plastics</span>
+                        </button>
+                        <button onclick="toggleCategory(this)"
+                            class="cat-btn p-3 rounded-xl flex flex-col items-center gap-2 transition">
+                            <i data-lucide="beer" class="w-5 h-5 text-gray-700"></i>
+                            <span class="text-[11px] font-semibold text-gray-700">Metals</span>
+                        </button>
+                        <button onclick="toggleCategory(this)"
+                            class="cat-btn p-3 rounded-xl flex flex-col items-center gap-2 transition">
+                            <i data-lucide="smartphone" class="w-5 h-5 text-gray-700"></i>
+                            <span class="text-[11px] font-semibold text-gray-700">Electronics</span>
+                        </button>
+                        <button onclick="toggleCategory(this)"
+                            class="cat-btn p-3 rounded-xl flex flex-col items-center gap-2 transition">
+                            <i data-lucide="refrigerator" class="w-5 h-5 text-gray-700"></i>
+                            <span class="text-[11px] font-semibold text-gray-700">Appliances</span>
+                        </button>
+                        <button onclick="toggleCategory(this)"
+                            class="cat-btn p-3 rounded-xl flex flex-col items-center gap-2 transition">
+                            <i data-lucide="armchair" class="w-5 h-5 text-gray-700"></i>
+                            <span class="text-[11px] font-semibold text-gray-700">Furniture</span>
+                        </button>
+                    </div>
+
+                    <div id="categoryWarning"
+                        class="hidden mt-3 text-center text-[10px] text-red-600 bg-red-50 py-2 rounded-lg">
+                        ⚠️ Please select at least one recycling category
+                    </div>
+                </div>
+
+                <!-- Estimated Weight -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-amber-100 rounded-xl flex items-center justify-center">
+                            <i data-lucide="weight" class="w-4 h-4 text-amber-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Estimated Weight</p>
+                            <p class="text-[11px] text-gray-500">Select weight range, minimum 5kg per pickup</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="selectVolume(this)"
+                            class="vol-btn vol-active p-3 rounded-xl text-[12px] font-semibold transition">🌱 5 — 20
+                            KG</button>
+                        <button onclick="selectVolume(this)"
+                            class="vol-btn p-3 rounded-xl text-[12px] font-semibold transition">📦 21 — 50 KG</button>
+                        <button onclick="selectVolume(this)"
+                            class="vol-btn p-3 rounded-xl text-[12px] font-semibold transition">🏭 51 — 100 KG</button>
+                        <button onclick="selectVolume(this)"
+                            class="vol-btn p-3 rounded-xl text-[12px] font-semibold transition">🚛 100+ KG</button>
+                    </div>
+                </div>
+
+                <!-- Time Slot -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-blue-100 rounded-xl flex items-center justify-center">
+                            <i data-lucide="clock" class="w-4 h-4 text-blue-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Preferred Time</p>
+                            <p class="text-[11px] text-gray-500">Choose your pickup window</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <button onclick="selectTimeSlot(this)"
+                            class="slot-btn slot-active w-full p-4 rounded-xl flex items-center justify-between transition"
+                            data-slot="Morning Window (08:00 - 11:30)">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center">
+                                    <i data-lucide="sun" class="w-4 h-4 text-orange-500"></i>
+                                </div>
+                                <div class="text-left">
+                                    <p class="text-sm font-bold">Morning Window</p>
+                                    <p class="text-[10px] text-gray-400">08:00 AM — 11:30 AM</p>
+                                </div>
+                            </div>
+                        </button>
+
+                        <button onclick="selectTimeSlot(this)"
+                            class="slot-btn w-full p-4 rounded-xl flex items-center gap-3 transition"
+                            data-slot="Afternoon Window (13:00 - 16:30)">
+                            <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
+                                <i data-lucide="moon" class="w-4 h-4 text-indigo-500"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="text-sm font-bold">Afternoon Window</p>
+                                <p class="text-[10px] text-gray-400">01:00 PM — 04:30 PM</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar + submit -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="calendar-days" class="w-5 h-5 text-[#057A55]"></i>
+                                <h3 id="currentMonthYear" class="text-xl font-bold text-gray-800">Month Year</h3>
+                            </div>
+                            <p class="text-[11px] text-gray-400 mt-1">Select your pickup date from tomorrow within 14
+                                days</p>
+                        </div>
+                    </div>
+
+                    <div id="calendarGrid" class="grid grid-cols-7 gap-3 mb-6"></div>
+
+                    <div
+                        class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 text-center border border-green-100">
+                        <p class="text-xs text-gray-500 font-medium">Choose your items, select a pickup date from
+                            tomorrow within the next 14
+                            days, and we will handle the rest</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="w-8 h-8 bg-purple-100 rounded-xl flex items-center justify-center">
+                            <i data-lucide="edit-3" class="w-4 h-4 text-purple-600"></i>
+                        </div>
+                        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Special Instructions</p>
+                    </div>
+
+                    <textarea id="userNote" rows="3"
+                        placeholder="e.g., Gate code: 1234, Leave items at back door, Call before arrival..."
+                        class="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#057A55]/20 focus:border-[#057A55] transition resize-none"></textarea>
+
+                    <button onclick="confirmSchedule()"
+                        class="w-full bg-[#057A55] text-white py-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-green-200 hover:bg-[#046c4e] transition transform active:scale-[0.98] mt-4">
+                        <i data-lucide="check-circle" class="w-5 h-5"></i>
+                        Submit Pickup Request
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-xl text-center border border-gray-100 stat-card">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-green-600 mx-auto mb-2"></i>
+                        <p class="text-[10px] font-bold text-gray-700">Free Pickup</p>
+                        <p class="text-[8px] text-gray-400">No hidden fees</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl text-center border border-gray-100 stat-card">
+                        <i data-lucide="clock" class="w-5 h-5 text-blue-600 mx-auto mb-2"></i>
+                        <p class="text-[10px] font-bold text-gray-700">Real-time Tracking</p>
+                        <p class="text-[8px] text-gray-400">Live collector status</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl text-center border border-gray-100 stat-card">
+                        <i data-lucide="award" class="w-5 h-5 text-amber-600 mx-auto mb-2"></i>
+                        <p class="text-[10px] font-bold text-gray-700">Earn Points</p>
+                        <p class="text-[8px] text-gray-400">Redeem rewards</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Request Update Section -->
+        <div id="upcomingSection" class="hidden">
+            <!-- Request Update Summary Cards - UPDATED with 5 columns -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-5 mb-8">
+                <div class="bg-white/95 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-400 font-medium">Total Requests</p>
+                            <p class="text-2xl font-bold text-gray-800" id="totalPickupRequests">0</p>
+                        </div>
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i data-lucide="list" class="w-5 h-5 text-blue-600"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white/95 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-400 font-medium">Pending</p>
+                            <p class="text-2xl font-bold text-orange-600" id="pendingPickupRequests">0</p>
+                        </div>
+                        <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+                            <i data-lucide="clock" class="w-5 h-5 text-yellow-600"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white/95 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-400 font-medium">In Progress</p>
+                            <p class="text-2xl font-bold text-blue-600" id="inProgressPickupRequests">0</p>
+                        </div>
+                        <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                            <i data-lucide="loader" class="w-5 h-5 text-indigo-600"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white/95 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-400 font-medium">Completed</p>
+                            <p class="text-2xl font-bold text-[#057A55]" id="completedPickupRequests">0</p>
+                        </div>
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                            <i data-lucide="check-circle" class="w-5 h-5 text-green-600"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white/95 backdrop-blur-sm rounded-2xl p-5 border border-gray-100 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-gray-400 font-medium">Total Points Earned</p>
+                            <p class="text-2xl font-bold text-[#057A55]"><span id="totalPickupPoints">0</span> pts</p>
+                        </div>
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                            <i data-lucide="award" class="w-5 h-5 text-green-600"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="p-6 border-b border-gray-100 bg-gradient-to-r from-green-50 to-emerald-50">
+                    <h3 class="font-bold text-gray-800 text-xl flex items-center gap-2">
+                        <i data-lucide="list" class="w-5 h-5 text-[#057A55]"></i>
+                        Pickup Requests
+                    </h3>
+                    <p class="text-xs text-gray-500 mt-1">Track the status of your pickup requests. Cancellation is
+                        available up to 24 hours before pickup.</p>
+                </div>
+
+                <div class="p-4 border-b border-gray-100 bg-gray-50/50">
+                    <div class="flex flex-wrap gap-2">
+                        <button
+                            class="filter-btn active px-4 py-1.5 rounded-lg text-xs font-bold bg-[#057A55] text-white"
+                            data-filter="all">📋 All Requests</button>
+                        <button
+                            class="filter-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-gray-600 border border-gray-200"
+                            data-filter="pending">⏳ Pending</button>
+                        <button
+                            class="filter-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-gray-600 border border-gray-200"
+                            data-filter="in progress">🔄 In Progress</button>
+                        <button
+                            class="filter-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-gray-600 border border-gray-200"
+                            data-filter="cancelled">❌ Cancelled</button>
+                        <button
+                            class="filter-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-gray-600 border border-gray-200"
+                            data-filter="completed">🎉 Completed</button>
+                    </div>
+                </div>
+
+                <div id="upcomingList" class="divide-y divide-gray-100"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add Address Modal -->
+    <div id="addressModal"
+        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Add New Address</h3>
+                <button onclick="closeAddressModal()"
+                    class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="text-sm font-semibold text-gray-700">Full Address</label>
+                    <textarea id="addressFull" rows="2" placeholder="House no, street name, building name..."
+                        class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm"></textarea>
+                </div>
+
+                <div>
+                    <label class="text-sm font-semibold text-gray-700">State</label>
+                    <select id="addressState"
+                        class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm bg-white">
+                        <option value="">Select State</option>
+                        <option value="Johor">Johor</option>
+                        <option value="Kedah">Kedah</option>
+                        <option value="Kelantan">Kelantan</option>
+                        <option value="Kuala Lumpur">Kuala Lumpur</option>
+                        <option value="Labuan">Labuan</option>
+                        <option value="Melaka">Melaka</option>
+                        <option value="Negeri Sembilan">Negeri Sembilan</option>
+                        <option value="Pahang">Pahang</option>
+                        <option value="Penang">Penang</option>
+                        <option value="Perak">Perak</option>
+                        <option value="Perlis">Perlis</option>
+                        <option value="Putrajaya">Putrajaya</option>
+                        <option value="Sabah">Sabah</option>
+                        <option value="Sarawak">Sarawak</option>
+                        <option value="Selangor">Selangor</option>
+                        <option value="Terengganu">Terengganu</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-sm font-semibold text-gray-700">City / District</label>
+                    <select id="addressCity"
+                        class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm bg-white"
+                        disabled>
+                        <option value="">Select State First</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-sm font-semibold text-gray-700">Area / Zone</label>
+                    <select id="addressArea"
+                        class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm bg-white"
+                        disabled>
+                        <option value="">Select City First</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-sm font-semibold text-gray-700">Postal Code</label>
+                    <input type="text" id="postalCode" placeholder="e.g., 70000"
+                        class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                </div>
+
+                <div>
+                    <label class="text-sm font-semibold text-gray-700">Phone Number</label>
+                    <input type="tel" id="addressPhone" placeholder="e.g., 0123456789"
+                        class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#057A55] outline-none text-sm">
+                </div>
+            </div>
+
+            <div class="flex gap-3 mt-6">
+                <button onclick="saveNewAddress()"
+                    class="flex-1 bg-[#057A55] text-white py-2.5 rounded-xl font-bold">Save Address</button>
+                <button onclick="closeAddressModal()"
+                    class="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-xl font-bold">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // USE AUTH.JS FUNCTIONS - DO NOT REDEFINE THEM        // ============================================
+
+        // Get logged in user ID using auth.js function
+        function getLoggedInUserId() {
+            const user = getLoggedInUser();
+            return user?.id || null;
+        }
+
+        const PICKUP_API_URL = "/api/pickup-requests";
+
+        let selectedDate = null;
+        let currentFilter = "all";
+        let selectedAddressId = null;
+        let pickupRequests = [];
+
+        let savedAddresses = [];
+
+        const citiesByState = {
+            "Johor": ["Johor Bahru", "Batu Pahat", "Kluang", "Muar", "Segamat", "Kulai", "Pasir Gudang"],
+            "Kedah": ["Alor Setar", "Sungai Petani", "Kulim", "Langkawi"],
+            "Kelantan": ["Kota Bharu", "Pasir Mas"],
+            "Kuala Lumpur": ["Bukit Bintang", "Cheras", "Damansara", "KLCC", "Setapak", "Wangsa Maju", "Bangsar", "Kepong"],
+            "Labuan": ["Labuan Town", "Victoria"],
+            "Melaka": ["Melaka City", "Ayer Keroh"],
+            "Negeri Sembilan": ["Seremban", "Port Dickson", "Nilai"],
+            "Pahang": ["Kuantan", "Temerloh"],
+            "Penang": ["George Town", "Butterworth", "Bayan Lepas"],
+            "Perak": ["Ipoh", "Taiping"],
+            "Perlis": ["Kangar"],
+            "Putrajaya": ["Putrajaya"],
+            "Sabah": ["Kota Kinabalu", "Sandakan"],
+            "Sarawak": ["Kuching", "Sibu", "Miri", "Bintulu"],
+            "Selangor": ["Shah Alam", "Petaling Jaya", "Klang", "Subang Jaya", "Kajang", "Ampang"],
+            "Terengganu": ["Kuala Terengganu", "Kemaman"]
+        };
+
+        const areasByCity = {
+            "Seremban": ["Seremban 2", "Rasah", "Sikamat", "Taman Ampangan", "Lobak", "Oakland", "Paroi", "Senawang", "Bukit Galena"],
+            "Port Dickson": ["Teluk Kemang", "Si Rusa", "Lukut", "Bahau", "PD Waterfront", "Batu 1-10", "Taman Samudra"],
+            "Nilai": ["Putra Nilai", "Bandar Baru Nilai", "Mantin", "Pajam", "Labu", "Nilai Square", "USIM area"],
+            "Petaling Jaya": ["SS1-SS26", "Sunway", "Bandar Utama", "Kelana Jaya", "Damansara Utama", "Ara Damansara", "Taman Megah"],
+            "Shah Alam": ["Seksyen 1-28", "UEP Subang Jaya", "Bukit Jelutong", "Setia Alam", "Kota Kemuning", "Denai Alam", "Elmina"],
+            "Klang": ["Port Klang", "Bukit Raja", "Bandar Botanic", "Taman Eng Ann", "Bayu Perdana", "Pandamaran", "Klang Utama"],
+            "Subang Jaya": ["USJ 1-21", "Putra Heights", "SS12-19", "Equine Park", "Puchong", "Bandar Sunway", "Subang Perdana"],
+            "Kajang": ["Bandar Kajang", "Sungai Chua", "Saujana Impian", "Prima Saujana", "Mutiara Kajang", "Cheras Perdana"],
+            "Ampang": ["Ampang Hilir", "Ampang Indah", "Pandan Indah", "Taman Dagang", "Sri Nilam", "Ukay Perdana", "Tasik Tambahan"],
+            "Johor Bahru": ["Johor Jaya", "Taman Molek", "Tebrau", "Kempas", "Larkin", "Danga Bay", "Permas Jaya", "Setia Tropika"],
+            "Batu Pahat": ["Bandar Penggaram", "Taman Flora Utama", "Taman Soga", "Taman Damai", "Sri Gading", "Parit Raja"],
+            "Kluang": ["Taman Kluang Baru", "Taman Tasik", "Taman Bersatu", "Kampung Melayu", "Bandar Tenggara"],
+            "Muar": ["Bandar Maharani", "Parit Jawa", "Bukit Pasir", "Tangkak", "Sungai Abong"],
+            "Segamat": ["Bandar Segamat", "Buloh Kasap", "Jementah", "Labis", "Bekok"],
+            "Kulai": ["Senai", "Kulai Besar", "Saleng", "Indahpura", "Bandar Baru Kulai"],
+            "Pasir Gudang": ["Kota Masai", "Taman Megah Ria", "Taman Rinting", "Bandar Seri Alam", "Kong Kong"],
+            "Bukit Bintang": ["Jalan Bukit Bintang", "Changkat Bukit Bintang", "Imbi", "Pudu", "Hang Tuah", "Berjaya Times Square"],
+            "Cheras": ["Taman Cheras", "Taman Connaught", "Taman Mutiara", "Bandar Tun Razak", "Alam Damai", "Shamelin"],
+            "Damansara": ["Damansara Heights", "Sri Hartamas", "Mont Kiara", "Solaris Dutamas", "Pusat Bandar Damansara"],
+            "KLCC": ["Ampang Park", "Kampung Baru", "Stonor", "Binjai", "KLCC Park", "Persiaran KLCC"],
+            "Setapak": ["Taman Setapak", "Wangsa Maju", "Danau Kota", "Taman Melati", "Gombak", "Keramat"],
+            "Wangsa Maju": ["Seksyen 1-10", "Desa Setapak", "Taman Permata", "Danau Kota", "KL Metropolis"],
+            "Bangsar": ["Bangsar Baru", "Bangsar Utama", "Bukit Bandaraya", "Lucky Garden", "Taman SA", "Bukit Damansara"],
+            "Kepong": ["Metro Prima", "Desa Aman Puri", "Kepong Baru", "Jinjang", "Taman Bukit Maluri", "Sungai Besi"],
+            "George Town": ["George Town Heritage", "Tanjung Tokong", "Tanjung Bungah", "Batu Ferringhi", "Pulau Tikus", "Green Lane", "Jelutong"],
+            "Butterworth": ["Bagan Ajam", "Bagan Dalam", "Bagan Jermal", "Mak Mandin", "Raja Uda", "Taman Bagan"],
+            "Bayan Lepas": ["Bayan Baru", "Sungai Nibong", "Batu Maung", "Queenbay", "FIZ 1-6", "Teluk Kumbar"],
+            "Ipoh": ["Ipoh Garden", "Greentown", "Canning Garden", "Bercham", "Chemor", "Menglembu", "Simpang Pulai", "Tasek", "Stadium"],
+            "Taiping": ["Pokok Assam", "Kampung Boyan", "Aulong", "Tupai", "Simpang", "Kota", "Bukit Larut", "Kamunting"],
+            "Melaka City": ["Bandar Hilir", "Taman Melaka Raya", "Banda Kaba", "Bukit Beruang", "Ayer Keroh", "Klebang", "Ujong Pasir"],
+            "Ayer Keroh": ["Taman Tun Razak", "Taman Botanikal", "The Sanderson", "Cheng", "Bachang", "Peringgit"],
+            "Kuantan": ["Batu Hitam", "Beserah", "Bukit Ubi", "Gebeng", "Indera Mahkota", "Sungai Isap", "Tanjung Lumpur", "Semambu"],
+            "Temerloh": ["Bandar Temerloh", "Mentakab", "Lanchang", "Kuala Krau", "Sungai Jerik", "Bandar Jengka"],
+            "Alor Setar": ["Jalan Sultanah", "Taman PKNK", "Taman Aman", "Kepala Batas", "Anak Bukit", "Simpang Kuala"],
+            "Sungai Petani": ["Taman Ria", "Taman Sejati", "Laguna Merbok", "Sungai Lalang", "Bakar Arang", "Bandar Puteri Jaya"],
+            "Kulim": ["Kulim Square", "Taman Selasih", "Taman Kenari", "Lunas", "Padang Serai", "Kelang Lama"],
+            "Langkawi": ["Kuah", "Padang Matsirat", "Pantai Cenang", "Pantai Kok", "Datai Bay", "Ayer Hangat"],
+            "Kota Bharu": ["Kubang Kerian", "Peringat", "Wakaf Bharu", "Kota Sri Mutiara", "Panji", "Lundang", "Kadok"],
+            "Pasir Mas": ["Rantau Panjang", "Kubang Gadong", "Tendong", "Lemal", "Gual Periok", "Kelaboran"],
+            "Putrajaya": ["Presint 1-20", "Precinct Diplomatic", "Pusat Pentadbiran", "Lebuh Sentosa", "Putra Square"],
+            "Kota Kinabalu": ["Likas", "Luyang", "Penampang", "Inanam", "Putatan", "Tanjung Aru", "Sutera Harbour", "Taman Rimba"],
+            "Sandakan": ["Elopura", "Karamunting", "Tanah Merah", "Batu Sapi", "Taman Labuk Jaya", "Sungai Manila"],
+            "Kuching": ["Padungan", "Kubah", "Batu Kawa", "Samajaya", "Tabuan Jaya", "Satok", "Petra Jaya", "Stampin", "Bintawa"],
+            "Sibu": ["Teku", "Sungei Merah", "Lanang", "Tanjung Kunyit", "Rantau Panjang", "Desa Sibu", "Oya Road"],
+            "Miri": ["Krokop", "Piasau", "Lutong", "Marina", "Bakam", "Jalan Miri-Pujut", "Senadin", "Riam"],
+            "Bintulu": ["Kidurong", "Tanjung Kidurong", "Samalaju", "Seberang Nyabong", "Taman Tunku", "Bandar Jaya"],
+            "Kuala Terengganu": ["Kuala Nerus", "Losong", "Pulau Duyong", "Manir", "Wakaf Tembusu", "Batu Buruk", "Kampung Baharu"],
+            "Kemaman": ["Chukai", "Kijal", "Kerteh", "Bandar Kemaman", "Air Putih", "Binjai"],
+            "Labuan Town": ["Victoria", "Batu Arang", "Ganggarak", "Layang-Layangan"],
+            "Victoria": ["Town Centre", "Financial Park", "Jalan Merdeka"],
+            "Kangar": ["Kaki Bukit", "Mata Ayer", "Arau", "Sungai Baru", "Seriab", "Behor Mali", "Utan Aji"]
+        };
+
+        // ============================================
+        // AUTHENTICATION - DO NOT REDEFINE getToken() or getLoggedInUser()
+        // Use the ones from auth.js
+        // ============================================
+
+        // Authentication check - MUST BE FIRST!
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Check if user is logged in using auth.js function
+            if (!requireAuth()) return;
+
+            // Setup multi-tab session monitoring
+            if (typeof setupSessionMonitor === 'function') {
+                setupSessionMonitor();
+            }
+
+            // For user pages - only regular users
+            if (!requireRole(['user'])) return;
+
+            // Display user info in sidebar using auth.js function
+            displayUserInfo();
+
+            // Also update custom sidebar elements
+            await updateSidebarUserInfo();
+
+            // Initialize the page
+            lucide.createIcons();
+            initCalendar();
+
+            // Load default pickup address from user table
+            await loadDefaultPickupAddress();
+            renderAddresses();
+
+            if (savedAddresses.length > 0) {
+                selectAddress(savedAddresses[0].id);
+            }
+
+            loadPickupRequests();
+        });
+
+        async function fetchLatestUserInfo() {
+            const token = getToken();
+
+            if (!token) {
+                return getLoggedInUser();
+            }
+
+            try {
+                const response = await fetch(`/api/me?t=${Date.now()}`, {
+                    method: "GET",
+                    headers: {
+                        "Authorization": `Bearer ${token}`,
+                        "Cache-Control": "no-cache"
+                    },
+                    cache: "no-store"
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success || !result.user) {
+                    throw new Error(result.message || "Cannot load user information.");
+                }
+
+                const currentUser = getLoggedInUser() || {};
+                const updatedUser = {
+                    ...currentUser,
+                    ...result.user,
+                    id: result.user.id || result.user.user_id || currentUser.id,
+                    name: result.user.name || result.user.full_name || currentUser.name,
+                    full_name: result.user.full_name || result.user.name || currentUser.full_name,
+                    current_points: Number(result.user.current_points || 0)
+                };
+
+                localStorage.setItem("loggedInUser", JSON.stringify(updatedUser));
+                return updatedUser;
+
+            } catch (error) {
+                console.error("Cannot fetch latest user info:", error);
+                return getLoggedInUser();
+            }
+        }
+
+        async function updateSidebarUserInfo() {
+            const user = await fetchLatestUserInfo();
+            if (!user) return;
+
+            const userName = user.name || user.full_name || "User";
+            const userPoints = user.current_points || 0;
+
+            const nameSpan = document.getElementById("sidebarUserName");
+            const initialSpan = document.getElementById("sidebarUserInitial");
+            const pointsSpan = document.getElementById("sidebarUserPoints");
+
+            if (nameSpan) nameSpan.innerText = userName;
+            if (initialSpan) initialSpan.innerText = userName.charAt(0).toUpperCase();
+            if (pointsSpan) pointsSpan.innerText = userPoints;
+        }
+
+        function getDefaultPostcode(state, city, area) {
+            const areaKey = `${city}|${area}`.toLowerCase();
+
+            const postcodeByArea = {
+                "seremban|seremban 2": "70300",
+                "seremban|rasah": "70300",
+                "seremban|sikamat": "70400",
+                "seremban|taman ampangan": "70400",
+                "seremban|lobak": "70200",
+                "seremban|oakland": "70300",
+                "seremban|paroi": "70400",
+                "seremban|senawang": "70450",
+                "seremban|bukit galena": "70200",
+                "nilai|putra nilai": "71800",
+                "nilai|bandar baru nilai": "71800",
+                "nilai|mantin": "71700",
+                "nilai|pajam": "71700",
+                "nilai|labu": "71900",
+                "nilai|nilai square": "71800",
+                "nilai|usim area": "71800",
+                "port dickson|teluk kemang": "71050",
+                "port dickson|si rusa": "71250",
+                "port dickson|lukut": "71010",
+                "port dickson|pd waterfront": "71000"
+            };
+
+            if (postcodeByArea[areaKey]) {
+                return postcodeByArea[areaKey];
+            }
+
+            const postcodeByCity = {
+                "Seremban": "70300",
+                "Nilai": "71800",
+                "Port Dickson": "71000",
+                "Petaling Jaya": "47800",
+                "Shah Alam": "40100",
+                "Kuala Lumpur": "50000",
+                "Melaka City": "75000",
+                "Johor Bahru": "80000",
+                "Ipoh": "30000",
+                "George Town": "10000",
+                "Bayan Lepas": "11900"
+            };
+
+            return postcodeByCity[city] || "70000";
+        }
+
+        async function loadDefaultPickupAddress() {
+            const user = await fetchLatestUserInfo();
+
+            if (!user) {
+                savedAddresses = [];
+                return;
+            }
+
+            const address = user.address || "";
+            const state = user.state || "Negeri Sembilan";
+            const city = user.city || "Seremban";
+            const area = user.area || "Seremban 2";
+            const postalCode = user.postal_code || user.postalCode || getDefaultPostcode(state, city, area);
+            const phone = cleanPhone(user.phone_no || user.phone || user.contact_no || "");
+
+            if (!address) {
+                savedAddresses = [];
+                return;
+            }
+
+            savedAddresses = [
+                {
+                    id: 1,
+                    address: address,
+                    state: state,
+                    city: city,
+                    area: area,
+                    postalCode: postalCode,
+                    phone: phone,
+                    isDefault: true
+                }
+            ];
+
+            selectedAddressId = 1;
+        }
+
+        function cleanPhone(value) {
+            return String(value || "").replaceAll("-", "").replaceAll(" ", "");
+        }
+
+        function cleanEstimatedWeight(value) {
+            if (value.includes("21")) return "21 — 50 KG";
+            if (value.includes("51")) return "51 — 100 KG";
+            if (value.includes("100+")) return "100+ KG";
+            return "5 — 20 KG";
+        }
+
+        function getSelectedTimeSlot() {
+            const active = document.querySelector(".slot-btn.slot-active");
+            return active?.dataset.slot || "Morning Window (08:00 - 11:30)";
+        }
+
+        function formatDateForDatabase(dateObj) {
+            const year = dateObj.getFullYear();
+            const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+            const day = String(dateObj.getDate()).padStart(2, "0");
+            return `${year}-${month}-${day}`;
+        }
+
+        function parseLocalDateString(dateStr) {
+            if (!dateStr) return null;
+
+            const cleanDate = String(dateStr).slice(0, 10);
+            const parts = cleanDate.split("-").map(Number);
+
+            if (parts.length !== 3 || parts.some(isNaN)) return null;
+
+            return new Date(parts[0], parts[1] - 1, parts[2]);
+        }
+
+        function formatDateForDisplay(dateStr) {
+            const date = parseLocalDateString(dateStr);
+
+            if (!date) return "—";
+
+            return date.toLocaleDateString("en-MY", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement("div");
+            toast.className = `fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl shadow-xl text-white text-sm font-semibold ${type === "success" ? "bg-[#057A55]" : "bg-red-500"} transition-all duration-300`;
+            toast.innerHTML = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function renderAddresses() {
+            const container = document.getElementById("addressList");
+            if (!container) return;
+
+            container.innerHTML = savedAddresses.map(addr => `
+                <div class="address-card p-3 rounded-xl border-2 ${selectedAddressId === addr.id ? "border-[#057A55] bg-green-50" : "border-gray-200 bg-white"} cursor-pointer transition-all relative group" onclick="selectAddress(${addr.id})">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1 pr-8">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-gray-500"></i>
+                                ${addr.isDefault ? '<span class="text-[9px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full">Default</span>' : ''}
+                            </div>
+                            <p class="text-sm text-gray-700 mt-1">${addr.address}</p>
+                            <p class="text-xs text-gray-500 mt-0.5">📍 ${addr.area}, ${addr.city}, ${addr.state}</p>
+                            <p class="text-xs text-gray-500 mt-0.5">📮 ${addr.postalCode}</p>
+                            <p class="text-xs text-gray-500 mt-0.5">📞 ${addr.phone}</p>
+                        </div>
+                        ${selectedAddressId === addr.id ? '<i data-lucide="check-circle" class="w-5 h-5 text-[#057A55]"></i>' : ''}
+                        <button onclick="event.stopPropagation(); deleteAddress(${addr.id})" class="delete-address-btn absolute top-2 right-2 w-6 h-6 rounded-full bg-red-100 text-red-500 hover:bg-red-200 flex items-center justify-center transition opacity-0 group-hover:opacity-100">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+
+            lucide.createIcons();
+        }
+
+        function selectAddress(id) {
+            selectedAddressId = id;
+            renderAddresses();
+        }
+
+        function deleteAddress(id) {
+            if (savedAddresses.length === 1) {
+                alert("You must keep at least one address. Add a new address before deleting this one.");
+                return;
+            }
+
+            if (confirm("Are you sure you want to remove this address?")) {
+                savedAddresses = savedAddresses.filter(a => a.id !== id);
+                if (selectedAddressId === id) {
+                    selectedAddressId = savedAddresses[0]?.id || null;
+                }
+                renderAddresses();
+                showToast("Address removed successfully", "success");
+            }
+        }
+
+        function openAddressModal() {
+            document.getElementById("addressModal").classList.remove("hidden");
+        }
+
+        function closeAddressModal() {
+            document.getElementById("addressModal").classList.add("hidden");
+
+            document.getElementById("addressFull").value = "";
+            document.getElementById("addressState").value = "";
+            document.getElementById("addressCity").innerHTML = '<option value="">Select State First</option>';
+            document.getElementById("addressCity").disabled = true;
+            document.getElementById("addressArea").innerHTML = '<option value="">Select City First</option>';
+            document.getElementById("addressArea").disabled = true;
+            document.getElementById("postalCode").value = "";
+            document.getElementById("addressPhone").value = "";
+        }
+
+        function saveNewAddress() {
+            const address = document.getElementById("addressFull").value.trim();
+            const state = document.getElementById("addressState").value;
+            const city = document.getElementById("addressCity").value;
+            const area = document.getElementById("addressArea").value;
+            const postalCode = document.getElementById("postalCode").value.trim();
+            const phone = cleanPhone(document.getElementById("addressPhone").value);
+
+            if (!address || !state || !city || !area || !postalCode || !phone) {
+                alert("Please fill in all fields: Address, State, City, Area, Postal Code, and Phone Number.");
+                return;
+            }
+
+            const newId = Math.max(...savedAddresses.map(a => a.id), 0) + 1;
+
+            savedAddresses.push({
+                id: newId,
+                address,
+                state,
+                city,
+                area,
+                postalCode,
+                phone,
+                isDefault: false
+            });
+
+            closeAddressModal();
+            renderAddresses();
+            selectAddress(newId);
+            showToast("New address added successfully!", "success");
+        }
+
+        function populateAddressCities() {
+            const stateSelect = document.getElementById("addressState");
+            const citySelect = document.getElementById("addressCity");
+            const areaSelect = document.getElementById("addressArea");
+
+            const selectedState = stateSelect.value;
+
+            citySelect.innerHTML = '<option value="">Select City / District</option>';
+            areaSelect.innerHTML = '<option value="">Select City First</option>';
+            areaSelect.disabled = true;
+
+            if (selectedState && citiesByState[selectedState]) {
+                citiesByState[selectedState].forEach(city => {
+                    const option = document.createElement("option");
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+
+                citySelect.disabled = false;
+            } else {
+                citySelect.disabled = true;
+            }
+        }
+
+        function populateAddressAreas() {
+            const citySelect = document.getElementById("addressCity");
+            const areaSelect = document.getElementById("addressArea");
+            const selectedCity = citySelect.value;
+
+            areaSelect.innerHTML = '<option value="">Select Area / Zone</option>';
+
+            if (selectedCity && areasByCity[selectedCity]) {
+                areasByCity[selectedCity].forEach(area => {
+                    const option = document.createElement("option");
+                    option.value = area;
+                    option.textContent = area;
+                    areaSelect.appendChild(option);
+                });
+
+                areaSelect.disabled = false;
+            } else {
+                areaSelect.innerHTML = '<option value="">No areas available</option>';
+                areaSelect.disabled = true;
+            }
+        }
+
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case "pending": return "bg-orange-100 text-orange-700";
+                case "in progress": return "bg-blue-100 text-blue-700";
+                case "cancelled": return "bg-red-100 text-red-700";
+                case "completed": return "bg-green-100 text-green-700";
+                default: return "bg-gray-100 text-gray-700";
+            }
+        }
+
+        function getStatusText(status) {
+            switch (status) {
+                case "pending": return "Pending";
+                case "in progress": return "In Progress";
+                case "cancelled": return "Cancelled";
+                case "completed": return "Completed";
+                default: return status;
+            }
+        }
+
+        function getStatusIcon(status) {
+            switch (status) {
+                case "pending": return "clock";
+                case "in progress": return "loader";
+                case "cancelled": return "x-circle";
+                case "completed": return "check-circle";
+                default: return "package";
+            }
+        }
+
+        function isCancellable(bookingDateStr, status) {
+            if (status !== "pending") return false;
+
+            const bookingDate = parseLocalDateString(bookingDateStr);
+            if (!bookingDate) return false;
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const diffDays = Math.ceil((bookingDate - today) / (1000 * 60 * 60 * 24));
+            return diffDays >= 1;
+        }
+
+        async function loadPickupRequests() {
+            try {
+                const token = getToken();
+
+                if (!token) {
+                    alert("Please login first.");
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                const response = await fetch(PICKUP_API_URL, {
+                    method: "GET",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                });
+
+                const result = await response.json();
+
+                if (response.status === 401 || response.status === 403) {
+                    alert("Session expired. Please login again.");
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("loggedInUser");
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "Failed to load pickup requests.");
+                }
+
+                pickupRequests = result.requests.map(request => {
+                    const items = Array.isArray(request.items) ? request.items : [];
+                    const categories = items.map(item => item.category_name).filter(Boolean);
+
+                    const itemDetails = items.map(item => {
+                        const weight = item.actual_weight_kg === null || item.actual_weight_kg === undefined
+                            ? null
+                            : Number(item.actual_weight_kg);
+
+                        const points = item.item_points === null || item.item_points === undefined
+                            ? 0
+                            : Number(item.item_points);
+
+                        return {
+                            pickup_item_id: item.pickup_item_id,
+                            category_id: item.category_id,
+                            category_name: item.category_name,
+                            actual_weight_kg: weight,
+                            points_per_kg: item.points_per_kg === null || item.points_per_kg === undefined ? 0 : Number(item.points_per_kg),
+                            item_points: points
+                        };
+                    });
+
+                    return {
+                        id: `REQ-${request.pickup_request_id}`,
+                        pickup_request_id: request.pickup_request_id,
+                        date: request.pickup_date,
+                        timeSlot: request.time_slot,
+                        volume: request.estimated_weight,
+                        categories,
+                        items: itemDetails,
+                        status: request.status,
+                        pointsEarned: Number(request.points_earned || 0),
+                        completedAt: request.completed_at,
+                        address: `${request.pickup_address}, ${request.pickup_area}, ${request.pickup_city}, ${request.pickup_state}, ${request.postal_code}`,
+                        phone: request.contact_no,
+                        notes: request.notes || "",
+                        cancellationReason: request.cancellation_reason || null,  // <-- ADD THIS LINE
+                        createdAt: new Date(request.created_at)
+                    };
+                });
+
+                updatePickupSummaryCards();
+                renderUpcomingRequests();
+
+            } catch (error) {
+                console.error(error);
+                showToast("Cannot load pickup requests from database.", "error");
+            }
+        }
+
+        function updatePickupSummaryCards() {
+            const total = pickupRequests.length;
+            const pending = pickupRequests.filter(r => r.status === "pending").length;
+            const inProgress = pickupRequests.filter(r => r.status === "in progress").length;
+            const completed = pickupRequests.filter(r => r.status === "completed").length;
+
+            const totalPoints = pickupRequests
+                .filter(r => r.status === "completed")
+                .reduce((sum, r) => sum + Number(r.pointsEarned || 0), 0);
+
+            const totalBox = document.getElementById("totalPickupRequests");
+            const pendingBox = document.getElementById("pendingPickupRequests");
+            const inProgressBox = document.getElementById("inProgressPickupRequests");
+            const completedBox = document.getElementById("completedPickupRequests");
+            const pointsBox = document.getElementById("totalPickupPoints");
+
+            if (totalBox) totalBox.innerText = total;
+            if (pendingBox) pendingBox.innerText = pending;
+            if (inProgressBox) inProgressBox.innerText = inProgress;
+            if (completedBox) completedBox.innerText = completed;
+            if (pointsBox) pointsBox.innerText = totalPoints;
+
+            updateSidebarUserInfo();
+        }
+
+        function renderUpcomingRequests() {
+            const container = document.getElementById("upcomingList");
+            if (!container) return;
+
+            let filteredRequests = pickupRequests;
+
+            if (currentFilter !== "all") {
+                filteredRequests = pickupRequests.filter(r => r.status === currentFilter);
+            }
+
+            if (filteredRequests.length === 0) {
+                container.innerHTML = `
+                    <div class="p-12 text-center text-gray-400">
+                        <i data-lucide="inbox" class="w-12 h-12 mx-auto mb-3 text-gray-300"></i>
+                        <p>No ${currentFilter !== "all" ? currentFilter : ""} requests found.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filteredRequests.map(request => {
+                const cancellable = isCancellable(request.date, request.status);
+                const isCompleted = request.status === "completed";
+                const isInProgress = request.status === "in progress";
+                const pointsEarned = Number(request.pointsEarned || 0);
+
+                const itemBreakdown = Array.isArray(request.items) && request.items.length > 0
+                    ? request.items.map(item => {
+                        const weightText = item.actual_weight_kg === null || item.actual_weight_kg === undefined
+                            ? "Weight pending"
+                            : `${Number(item.actual_weight_kg).toFixed(2)} kg`;
+
+                        const itemPoints = Number(item.item_points || 0);
+
+                        return `
+                            <div class="flex items-center justify-between gap-3 bg-gray-50 rounded-lg px-3 py-2">
+                                <span class="text-[11px] text-gray-600 font-medium">${item.category_name || "Unknown category"}</span>
+                                <span class="text-[11px] text-gray-500">${weightText}</span>
+                                ${isCompleted
+                                ? `<span class="text-[11px] font-bold text-[#057A55]">+${itemPoints} pts</span>`
+                                : `<span class="text-[11px] font-bold text-gray-400">0 pts</span>`
+                            }
+                            </div>
+                        `;
+                    }).join("")
+                    : "";
+
+                return `
+                    <div class="p-5 hover:bg-gray-50 transition request-card">
+                        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
+                            <div class="flex items-start gap-4 flex-1">
+                                <div class="w-12 h-12 ${request.status === "pending"
+                        ? "bg-orange-100 text-orange-600"
+                        : request.status === "in progress"
+                            ? "bg-blue-100 text-blue-600"
+                            : request.status === "cancelled"
+                                ? "bg-red-100 text-red-600"
+                                : "bg-green-100 text-green-600"
+                    } rounded-xl flex items-center justify-center">
+                                    <i data-lucide="${getStatusIcon(request.status)}" class="w-6 h-6"></i>
+                                </div>
+
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h4 class="font-bold text-gray-800">${request.id}</h4>
+                                        <span class="text-[9px] font-bold ${getStatusBadgeClass(request.status)} px-2 py-0.5 rounded-full">${getStatusText(request.status)}</span>
+                                        ${isCompleted ? `<span class="text-[9px] font-bold bg-green-50 text-[#057A55] border border-green-100 px-2 py-0.5 rounded-full">+${pointsEarned} pts earned</span>` : ""}
+                                    </div>
+
+                                    <p class="text-sm text-gray-700 mt-1">
+                                        <i data-lucide="calendar" class="w-3 h-3 inline mr-1"></i>
+                                        ${formatDateForDisplay(request.date)}
+                                    </p>
+
+                                    <p class="text-xs text-gray-500 mt-1">
+                                        <i data-lucide="clock" class="w-3 h-3 inline mr-1"></i>
+                                        ${request.timeSlot}
+                                    </p>
+
+                                    <p class="text-xs text-gray-500 mt-1">
+                                        <i data-lucide="weight" class="w-3 h-3 inline mr-1"></i>
+                                        ${request.volume}
+                                    </p>
+
+                                    <p class="text-xs text-gray-500 mt-1">📍 ${request.address}</p>
+                                    <p class="text-xs text-gray-500 mt-1">📞 ${request.phone}</p>
+                                    <p class="text-xs text-gray-500 mt-1">📦 Items: ${request.categories.join(", ") || "-"}</p>
+                                    ${request.notes ? `<p class="text-xs text-gray-400 mt-1">📝 ${request.notes}</p>` : ""}
+
+                                    ${itemBreakdown ? `
+                                        <div class="mt-3 space-y-2">
+                                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Points Breakdown</p>
+                                            ${itemBreakdown}
+                                        </div>
+                                    ` : ""}
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-start lg:items-end gap-2 min-w-[150px]">
+                                ${isCompleted ? `
+                                    <div class="bg-green-50 border border-green-100 rounded-2xl px-4 py-3 text-left lg:text-right w-full">
+                                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Points Earned</p>
+                                        <p class="text-2xl font-black text-[#057A55]">+${pointsEarned}</p>
+                                        <p class="text-[10px] text-gray-500">pts</p>
+                                    </div>
+                                ` : isInProgress ? `
+                                    <div class="bg-blue-50 border border-blue-100 rounded-2xl px-4 py-3 text-left lg:text-right w-full">
+                                        <p class="text-[10px] font-bold text-blue-600 uppercase tracking-wider">In Progress</p>
+                                        <p class="text-xs text-blue-600">Collector assigned</p>
+                                    </div>
+                                ` : request.status === "cancelled" ? `
+                                    <div class="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 text-left lg:text-right w-full">
+                                        <p class="text-[10px] font-bold text-red-500 uppercase tracking-wider">No Points</p>
+                                        <p class="text-xs text-red-500 font-medium">Cancelled</p>
+                                        ${request.cancellationReason ? `<p class="text-[10px] text-red-400 mt-1"><span class="font-bold">Reason:</span> ${request.cancellationReason}</p>` : '<p class="text-[10px] text-red-400 mt-1 italic">No reason provided</p>'}                                    </div>
+                                ` : `
+                                `}
+
+                                ${cancellable
+                        ? `<button onclick="cancelRequest(${request.pickup_request_id}, '${formatDateForDisplay(request.date)}')" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-50 text-red-600 hover:bg-red-100 transition">Cancel Request</button>`
+                        : request.status === "pending"
+                            ? `<button disabled class="px-4 py-2 rounded-xl text-xs font-bold bg-gray-100 text-gray-400 cursor-not-allowed">Cancellation Closed</button>`
+                            : ""
+                    }
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.classList.remove("active", "bg-[#057A55]", "text-white");
+                btn.classList.add("bg-white", "text-gray-600", "border", "border-gray-200");
+
+                if (btn.dataset.filter === filter) {
+                    btn.classList.add("active", "bg-[#057A55]", "text-white");
+                    btn.classList.remove("bg-white", "text-gray-600", "border", "border-gray-200");
+                }
+            });
+
+            renderUpcomingRequests();
+        }
+
+        async function cancelRequest(pickupRequestId, dateStr) {
+            if (!confirm(`Are you sure you want to cancel request REQ-${pickupRequestId} on ${dateStr}?`)) {
+                return;
+            }
+
+            const userId = getLoggedInUserId();
+
+            if (!userId) {
+                alert("Cannot identify user. Please login again.");
+                return;
+            }
+
+            try {
+                const response = await fetch(`${PICKUP_API_URL}/${pickupRequestId}/cancel`, {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${getToken()}`
+                    },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        cancellation_reason: "Cancelled by user."
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.status === 401 || response.status === 403) {
+                    alert("Session expired. Please login again.");
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("loggedInUser");
+                    window.location.href = "login.html";
+                    return;
+                }
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "Failed to cancel request.");
+                }
+
+                alert(`✅ Request REQ-${pickupRequestId} has been cancelled.`);
+                await loadPickupRequests();
+
+            } catch (error) {
+                console.error(error);
+                alert(error.message || "Cannot cancel pickup request.");
+            }
+        }
+
+        function getAvailableDates() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const dates = [];
+
+            // Start from tomorrow and allow 14 days only
+            for (let i = 1; i <= 14; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + i);
+                dates.push(date);
+            }
+
+            return dates;
+        }
+
+        function initCalendar() {
+            const availableDates = getAvailableDates();
+            const startDate = availableDates[0];
+            const endDate = availableDates[13];
+
+            const monthNames = [
+                "January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"
+            ];
+
+            if (startDate.getMonth() !== endDate.getMonth()) {
+                document.getElementById("currentMonthYear").innerHTML = `${monthNames[startDate.getMonth()]} - ${monthNames[endDate.getMonth()]} ${endDate.getFullYear()}`;
+            } else {
+                document.getElementById("currentMonthYear").innerHTML = `${monthNames[startDate.getMonth()]} ${startDate.getFullYear()}`;
+            }
+
+            const calendarGrid = document.getElementById("calendarGrid");
+            calendarGrid.innerHTML = "";
+
+            const weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+
+            weekdays.forEach(day => {
+                const header = document.createElement("div");
+                header.className = "text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider py-2";
+                header.textContent = day;
+                calendarGrid.appendChild(header);
+            });
+
+            const firstAvailable = availableDates[0];
+            const firstDayOfWeek = firstAvailable.getDay();
+            const offset = firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1;
+
+            for (let i = 0; i < offset; i++) {
+                const emptyCell = document.createElement("div");
+                emptyCell.className = "calendar-day disabled opacity-0 cursor-default";
+                emptyCell.style.visibility = "hidden";
+                calendarGrid.appendChild(emptyCell);
+            }
+
+            availableDates.forEach(date => {
+                const dayEl = document.createElement("div");
+                const isSelected = selectedDate && selectedDate.toDateString() === date.toDateString();
+
+                dayEl.className = `calendar-day ${isSelected ? "selected" : ""}`;
+                dayEl.innerHTML = `
+                    <span class="date-num">${date.getDate()}</span>
+                    <span class="date-weekday">${weekdays[date.getDay() === 0 ? 6 : date.getDay() - 1]}</span>
+                `;
+
+                dayEl.onclick = () => selectDate(date);
+                calendarGrid.appendChild(dayEl);
+            });
+        }
+
+        function selectDate(date) {
+            selectedDate = new Date(date);
+            initCalendar();
+        }
+
+        function toggleCategory(btn) {
+            const activeCategories = document.querySelectorAll(".cat-btn.cat-active");
+
+            if (btn.classList.contains("cat-active")) {
+                if (activeCategories.length > 1) {
+                    btn.classList.remove("cat-active");
+                } else {
+                    document.getElementById("categoryWarning").classList.remove("hidden");
+                    setTimeout(() => document.getElementById("categoryWarning").classList.add("hidden"), 2000);
+                }
+            } else {
+                btn.classList.add("cat-active");
+                document.getElementById("categoryWarning").classList.add("hidden");
+            }
+        }
+
+        function selectVolume(btn) {
+            document.querySelectorAll(".vol-btn").forEach(b => b.classList.remove("vol-active"));
+            btn.classList.add("vol-active");
+        }
+
+        function selectTimeSlot(btn) {
+            document.querySelectorAll(".slot-btn").forEach(b => b.classList.remove("slot-active"));
+            btn.classList.add("slot-active");
+        }
+
+        function getSelectedCategories() {
+            const categories = [];
+
+            document.querySelectorAll(".cat-btn.cat-active").forEach(btn => {
+                const category = btn.querySelector("span")?.innerText || "";
+                if (category) categories.push(category);
+            });
+
+            return categories;
+        }
+
+        async function confirmSchedule() {
+            if (!selectedAddressId) {
+                alert("📍 Please select a pickup address");
+                return;
+            }
+
+            const categories = getSelectedCategories();
+
+            if (categories.length === 0) {
+                document.getElementById("categoryWarning").classList.remove("hidden");
+                setTimeout(() => document.getElementById("categoryWarning").classList.add("hidden"), 2000);
+                return;
+            }
+
+            if (!selectedDate) {
+                alert("📅 Please select a pickup date from the calendar.");
+                return;
+            }
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+
+            const maxAllowedDate = new Date(today);
+            maxAllowedDate.setDate(today.getDate() + 14);
+
+            const selectedPickupDate = new Date(selectedDate);
+            selectedPickupDate.setHours(0, 0, 0, 0);
+
+            if (selectedPickupDate < tomorrow || selectedPickupDate > maxAllowedDate) {
+                alert("📅 Pickup date must start from tomorrow and be within 14 days.");
+                selectedDate = null;
+                initCalendar();
+                return;
+            }
+
+            const selectedAddress = savedAddresses.find(a => a.id === selectedAddressId);
+            const volumeBtn = document.querySelector(".vol-btn.vol-active");
+            const estimatedWeight = cleanEstimatedWeight(volumeBtn ? volumeBtn.innerText.trim() : "5 — 20 KG");
+            const pickupDate = formatDateForDatabase(selectedDate);
+            const timeSlot = getSelectedTimeSlot();
+            const note = document.getElementById("userNote").value.trim();
+
+            const payload = {
+                user_id: getLoggedInUserId(),
+                pickup_date: pickupDate,
+                time_slot: timeSlot,
+                estimated_weight: estimatedWeight,
+                pickup_address: selectedAddress.address,
+                pickup_state: selectedAddress.state,
+                pickup_city: selectedAddress.city,
+                pickup_area: selectedAddress.area,
+                postal_code: selectedAddress.postalCode,
+                contact_no: cleanPhone(selectedAddress.phone),
+                notes: note,
+                categories: categories
+            };
+
+            try {
+                const response = await fetch(PICKUP_API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${getToken()}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "Failed to submit pickup request.");
+                }
+
+                const addressDisplay = `${payload.pickup_address}, ${payload.pickup_area}, ${payload.pickup_city}, ${payload.pickup_state}, ${payload.postal_code}`;
+
+                alert(
+                    `✅ Pickup Request Submitted!\n\n` +
+                    `Request ID: REQ-${result.pickup_request_id}\n` +
+                    `📍 Address: ${addressDisplay}\n` +
+                    `📞 Phone: ${payload.contact_no}\n` +
+                    `📅 Date: ${formatDateForDisplay(payload.pickup_date)}\n` +
+                    `🕒 Time: ${payload.time_slot}\n` +
+                    `📦 Items: ${categories.join(", ")}\n` +
+                    `⚖️ Estimated Weight: ${payload.estimated_weight}\n\n` +
+                    `Your request is now pending.`
+                );
+
+                selectedDate = null;
+                initCalendar();
+                document.getElementById("userNote").value = "";
+
+                await loadPickupRequests();
+
+                document.getElementById("upcomingTabBtn").click();
+                setFilter("pending");
+
+            } catch (error) {
+                console.error(error);
+                alert(error.message || "Cannot submit pickup request.");
+            }
+        }
+
+        // Use auth.js logout function
+        function handleLogout() {
+            if (typeof logout === 'function') {
+                logout();
+            } else {
+                if (confirm("Are you sure you want to logout?")) {
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("loggedInUser");
+                    window.location.href = "login.html";
+                }
+            }
+        }
+
+        document.getElementById("scheduleTabBtn").addEventListener("click", () => {
+            document.getElementById("scheduleTabBtn").classList.add("active", "bg-[#057A55]", "text-white");
+            document.getElementById("upcomingTabBtn").classList.remove("active", "bg-[#057A55]", "text-white");
+            document.getElementById("upcomingTabBtn").classList.add("bg-white", "text-gray-600", "border", "border-gray-200");
+
+            document.getElementById("scheduleSection").classList.remove("hidden");
+            document.getElementById("upcomingSection").classList.add("hidden");
+
+            initCalendar();
+        });
+
+        document.getElementById("upcomingTabBtn").addEventListener("click", async () => {
+            document.getElementById("upcomingTabBtn").classList.add("active", "bg-[#057A55]", "text-white");
+            document.getElementById("scheduleTabBtn").classList.remove("active", "bg-[#057A55]", "text-white");
+            document.getElementById("scheduleTabBtn").classList.add("bg-white", "text-gray-600", "border", "border-gray-200");
+
+            document.getElementById("scheduleSection").classList.add("hidden");
+            document.getElementById("upcomingSection").classList.remove("hidden");
+
+            await loadPickupRequests();
+        });
+
+        document.getElementById("addAddressBtn").addEventListener("click", openAddressModal);
+        document.getElementById("addressState").addEventListener("change", populateAddressCities);
+        document.getElementById("addressCity").addEventListener("change", populateAddressAreas);
+
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+            btn.addEventListener("click", () => setFilter(btn.dataset.filter));
+        });
+
+        renderAddresses();
+        initCalendar();
+
+        if (savedAddresses.length > 0) {
+            selectAddress(savedAddresses[0].id);
+        }
+
+        loadPickupRequests();
+
+        // Make functions available globally
+        window.toggleCategory = toggleCategory;
+        window.selectVolume = selectVolume;
+        window.selectTimeSlot = selectTimeSlot;
+        window.confirmSchedule = confirmSchedule;
+        window.handleLogout = handleLogout;
+        window.cancelRequest = cancelRequest;
+        window.setFilter = setFilter;
+        window.selectAddress = selectAddress;
+        window.deleteAddress = deleteAddress;
+        window.openAddressModal = openAddressModal;
+        window.closeAddressModal = closeAddressModal;
+        window.saveNewAddress = saveNewAddress;
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | Admin Activity Logs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #A7F3D0 0%, #F8FAFC 50%, #A7F3D0 100%);
+            min-height: 100vh;
+        }
+
+        .nav-item {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            background: #EBF5F1;
+            color: #057A55;
+            font-weight: 600;
+        }
+
+        .nav-item:not(.active):hover {
+            background: #F9FAFB;
+            color: #1F2937;
+        }
+
+        .btn-clickable {
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-clickable:active {
+            transform: scale(0.97);
+        }
+
+        .table-row-clickable {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .table-row-clickable:hover {
+            background: #F0FDF4;
+        }
+
+        .toast-notify {
+            animation: slideInRight 0.3s ease forwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .stat-card {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-btn {
+            transition: all 0.18s ease;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: #057A55;
+            color: white;
+            border-color: #057A55;
+        }
+
+        .filter-btn.tab-inactive {
+            background: white;
+            color: #374151;
+            border: 1px solid #E5E7EB;
+        }
+
+        .filter-btn.tab-inactive:hover {
+            background: #F9FAFB;
+            border-color: #057A55;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .detail-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: #9CA3AF;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        .detail-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1F2937;
+        }
+
+        .log-row {
+            transition: background 0.15s;
+        }
+
+        .log-row:hover {
+            background: #F9FAFB;
+        }
+
+        .sidebar-blur {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex">
+
+    <!-- SIDEBAR -->
+    <aside
+        class="w-64 bg-white/95 backdrop-blur-sm border-r border-gray-100 flex flex-col p-6 hidden md:flex fixed h-full shadow-sm z-10">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-[#057A55] rounded-lg flex items-center justify-center shadow-md">
+                <i data-lucide="leaf" class="text-white w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-800 leading-none">RecycleMate</h1>
+                <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Admin Portal</span>
+            </div>
+        </div>
+
+        <nav class="space-y-1 flex-1">
+            <a href="admin_analytic.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i> Analytics
+            </a>
+            <a href="admin_usermngt.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="users" class="w-5 h-5"></i> User Management
+            </a>
+            <a href="admin_logistic.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="map-pin" class="w-5 h-5"></i> Logistics
+            </a>
+            <a href="admin_activitylog.html"
+                class="nav-item active flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium bg-[#EBF5F1] text-[#057A55]">
+                <i data-lucide="clock" class="w-5 h-5"></i> Activity Logs
+            </a>
+            <a href="admin_reward.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="gift" class="w-5 h-5"></i> Rewards
+            </a>
+            <a href="admin_setting.html"
+                class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition font-medium text-gray-500">
+                <i data-lucide="settings" class="w-5 h-5"></i> Settings
+            </a>
+        </nav>
+
+        <div class="px-2 mb-6 pb-4 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                    <span id="sidebarUserInitial">A</span>
+                </div>
+                <div>
+                    <p id="sidebarUserName" class="font-bold text-gray-800 text-sm">Loading...</p>
+                    <p id="sidebarUserRole" class="text-[9px] text-gray-400">Admin</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto space-y-4">
+            <button onclick="handleLogout()"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-red-500 transition w-full text-left font-medium rounded-xl hover:bg-red-50">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 md:ml-64 p-4 md:p-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <p class="text-[#057A55] font-bold text-xs uppercase tracking-widest mb-1">Audit & Monitoring</p>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Activity <span class="text-[#057A55]">Logs</span>
+            </h2>
+            <p class="text-gray-500 text-sm mt-2 max-w-2xl">Track redemption events, recycling submissions, pickup
+                activities, and verification actions.</p>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative w-full mb-6">
+            <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4"></i>
+            <input type="text" id="globalSearch"
+                placeholder="Search by user, event ID, category, status, or location..."
+                class="w-full pl-12 pr-4 py-3 bg-white border border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-[#057A55] focus:border-transparent outline-none text-sm transition">
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+            <div class="stat-card bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all"
+                onclick="setFilter('all')">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-green-100 rounded-full flex items-center justify-center"><i
+                            data-lucide="list-checks" class="w-5 h-5 text-[#057A55]"></i></div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Total Activities</p>
+                        <h3 id="totalActivities" class="text-2xl font-bold text-gray-800">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all"
+                onclick="setFilter('submission')">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-yellow-100 rounded-full flex items-center justify-center"><i
+                            data-lucide="shield-check" class="w-5 h-5 text-yellow-600"></i></div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Pending Verifications</p>
+                        <h3 id="pendingSubmissions" class="text-2xl font-bold text-gray-800">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all"
+                onclick="setFilter('pickup')">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-blue-100 rounded-full flex items-center justify-center"><i
+                            data-lucide="weight" class="w-5 h-5 text-blue-600"></i></div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Total Recycled</p>
+                        <h3 id="totalWeight" class="text-2xl font-bold text-gray-800">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all"
+                onclick="setFilter('redemption')">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 bg-purple-100 rounded-full flex items-center justify-center"><i
+                            data-lucide="coins" class="w-5 h-5 text-purple-600"></i></div>
+                    <div>
+                        <p class="text-xs text-gray-400 font-medium">Points Issued</p>
+                        <h3 id="totalPoints" class="text-2xl font-bold text-gray-800">0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex flex-wrap gap-3 mb-6 pb-2 border-b border-gray-200">
+            <button
+                class="filter-btn px-5 py-2 rounded-full text-sm font-bold transition-all shadow-sm active-tab bg-[#057A55] text-white"
+                data-filter="all" onclick="setFilter('all')">📋 All Activities</button>
+            <button
+                class="filter-btn px-5 py-2 rounded-full text-sm font-bold transition-all shadow-sm tab-inactive bg-white text-gray-600 border border-gray-200"
+                data-filter="submission" onclick="setFilter('submission')">📸 Submissions</button>
+            <button
+                class="filter-btn px-5 py-2 rounded-full text-sm font-bold transition-all shadow-sm tab-inactive bg-white text-gray-600 border border-gray-200"
+                data-filter="pickup" onclick="setFilter('pickup')">🚚 Pickups</button>
+            <button
+                class="filter-btn px-5 py-2 rounded-full text-sm font-bold transition-all shadow-sm tab-inactive bg-white text-gray-600 border border-gray-200"
+                data-filter="redemption" onclick="setFilter('redemption')">🎁 Redemptions</button>
+        </div>
+
+        <!-- Status & Date Filters -->
+        <div class="flex flex-wrap gap-3 mb-6">
+            <select id="statusFilter"
+                class="text-xs border border-gray-200 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-[#057A55]">
+                <option value="all">All Status</option>
+                <option value="Pending Verification">⏳ Pending Verification</option>
+                <option value="Verified">✓ Verified</option>
+                <option value="Completed">✅ Completed</option>
+                <option value="Rejected">❌ Rejected</option>
+                <option value="Redeemed">🎁 Redeemed</option>
+                <option value="Pending Assignment">⏰ Pending Assignment</option>
+                <option value="In Progress">🔄 In Progress</option>
+                <option value="Cancelled">🚫 Cancelled</option>
+            </select>
+            <select id="dateFilter"
+                class="text-xs border border-gray-200 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-[#057A55]">
+                <option value="all">All Dates</option>
+                <option value="today">Today</option>
+                <option value="week">This Week</option>
+            </select>
+        </div>
+
+        <!-- Activity Logs Table -->
+        <div class="bg-white/90 backdrop-blur-sm rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-gray-100 flex justify-between items-center">
+                <h3 class="font-bold text-gray-800 flex items-center gap-2"><i data-lucide="clock"
+                        class="w-5 h-5 text-[#057A55]"></i> Activity Details</h3>
+                <span id="resultSummary" class="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">Showing all
+                    logs</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-xs text-gray-400 font-bold uppercase bg-gray-50/50 border-b border-gray-100">
+                            <th class="px-6 py-4">Event ID</th>
+                            <th class="px-6 py-4">Activity / User</th>
+                            <th class="px-6 py-4">Category</th>
+                            <th class="px-6 py-4 text-center">Weight</th>
+                            <th class="px-6 py-4 text-center">Points</th>
+                            <th class="px-6 py-4">Date & Time</th>
+                            <th class="px-6 py-4 text-center">Status</th>
+                            <th class="px-6 py-4 text-right pr-8">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activityLogsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Details Modal -->
+    <div id="detailsModal" class="modal-overlay">
+        <div class="modal-content bg-white rounded-2xl w-full max-w-3xl p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-5">
+                <div>
+                    <h3 id="modalTitle" class="text-xl font-bold text-gray-800">Activity Details</h3>
+                    <p id="modalSubtitle" class="text-xs text-gray-400 mt-1">Detailed activity information</p>
+                </div>
+                <button onclick="closeDetailsModal()"
+                    class="text-gray-400 hover:text-gray-600 transition text-2xl leading-none">&times;</button>
+            </div>
+            <div id="modalContent" class="space-y-4"></div>
+            <div id="modalActions" class="flex flex-wrap justify-end gap-3 mt-6 pt-4 border-t border-gray-100"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // AUTHENTICATION CHECK
+        // ============================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!requireAuth()) return;
+
+            if (typeof setupSessionMonitor === 'function') {
+                setupSessionMonitor();
+            }
+
+            if (!requireRole(['admin'])) return;
+
+            displayUserInfo();
+            await initAdminPage();
+        });
+
+        let currentFilter = 'all';
+        let selectedLogId = null;
+        let logsData = [];
+        let recyclingCategories = [];
+
+        async function initAdminPage() {
+            lucide.createIcons();
+            bindFilters();
+            await loadCategoryOptions();
+            await loadActivityLogs();
+        }
+
+        function getToken() {
+            return localStorage.getItem('token');
+        }
+
+        async function loadCategoryOptions() {
+            try {
+                const token = getToken();
+                if (!token) return;
+
+                const response = await fetch(`/api/admin/recycling-categories?t=${Date.now()}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Cache-Control': 'no-cache'
+                    },
+                    cache: 'no-store'
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    recyclingCategories = (result.categories || []).filter(cat => !String(cat.category_name || '').toLowerCase().includes('glass'));
+
+                    if (recyclingCategories.length === 0) {
+                        recyclingCategories = getDefaultRecyclingCategories();
+                    }
+                } else {
+                    recyclingCategories = getDefaultRecyclingCategories();
+                    console.warn('Cannot load recycling categories:', result.message);
+                }
+            } catch (error) {
+                console.error('Load categories error:', error);
+                recyclingCategories = getDefaultRecyclingCategories();
+            }
+        }
+
+        function getDefaultRecyclingCategories() {
+            return [
+                { category_id: 1, category_name: 'Paper & Cardboard', points_per_kg: 40 },
+                { category_id: 2, category_name: 'Plastics', points_per_kg: 55 },
+                { category_id: 11, category_name: 'Metals', points_per_kg: 70 },
+                { category_id: 12, category_name: 'Small Electronics', points_per_kg: 100 },
+                { category_id: 13, category_name: 'Large Appliances', points_per_kg: 120 },
+                { category_id: 14, category_name: 'Furniture', points_per_kg: 65 }
+            ];
+        }
+
+        async function loadActivityLogs() {
+            try {
+                const token = getToken();
+
+                if (!token) {
+                    showToast('Please login first.', 'error');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const response = await fetch(`/api/admin/activity-logs?t=${Date.now()}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Cache-Control': 'no-cache'
+                    },
+                    cache: 'no-store'
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Cannot load activity logs.');
+                }
+
+                logsData = (result.logs || []).map(normalizeLog);
+                updateStats(result.stats);
+                renderLogs();
+
+            } catch (error) {
+                console.error('Load activity logs error:', error);
+                logsData = [];
+                updateStats();
+                renderLogs();
+                showToast('Cannot load activity logs from database.', 'error');
+            }
+        }
+
+        function normalizeLog(log) {
+            const eventDate = log.event_date || log.date || log.created_at || new Date().toISOString();
+            const dateObj = new Date(eventDate);
+            const type = log.type || 'activity';
+            const entryType = log.entry_type || null;
+            const method = log.method || (entryType === 'snapthrow' ? 'Snap & Throw' : entryType === 'dropoff' ? 'Drop-off' : null);
+            const photoCount = [log.photo_1_url, log.photo_2_url].filter(Boolean).length;
+
+            return {
+                id: log.id || log.event_id || '—',
+                rawId: log.raw_id || log.source_id || null,
+                type,
+                title: log.title || 'Activity',
+                user: log.user || log.user_name || 'Unknown User',
+                role: log.role || 'User',
+                userEmail: log.user_email || null,
+                userPhone: log.user_phone || null,
+                collector: log.collector || null,
+                reward: log.reward || null,
+                entryType,
+                method,
+                itemType: log.item_type || null,
+                categoryId: log.category_id || null,
+                pointsPerKg: Number(log.points_per_kg || 0),
+                category: log.category || '—',
+                breakdown: parseBreakdown(log.breakdown),
+                weight: Number(log.weight || 0),
+                points: Number(log.points || 0),
+                date: formatDateOnly(dateObj),
+                time: formatTimeOnly(dateObj),
+                timestamp: dateObj,
+                status: log.status || '—',
+                rawStatus: log.raw_status || log.status || '—',
+                location: log.location || '—',
+                proof: log.proof || (photoCount > 0 ? `${photoCount} proof photo${photoCount > 1 ? 's' : ''} uploaded` : null),
+                notes: log.notes || 'No additional notes.',
+                image1: log.photo_1_url || null,
+                image2: log.photo_2_url || null,
+                verifiedAt: log.verified_at || null,
+                rejectedAt: log.rejected_at || null
+            };
+        }
+
+        function parseBreakdown(value) {
+            if (!value) return null;
+            if (typeof value === 'object') return value;
+            try {
+                return JSON.parse(value);
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function bindFilters() {
+            document.getElementById('globalSearch')?.addEventListener('input', renderLogs);
+            document.getElementById('statusFilter')?.addEventListener('change', renderLogs);
+            document.getElementById('dateFilter')?.addEventListener('change', renderLogs);
+        }
+
+        function getTypeConfig(type) {
+            if (type === 'submission') return { label: 'Submission', icon: 'camera', color: 'bg-blue-50 text-blue-700', dot: 'bg-blue-500' };
+            if (type === 'pickup') return { label: 'Pickup', icon: 'truck', color: 'bg-green-50 text-green-700', dot: 'bg-green-500' };
+            if (type === 'redemption') return { label: 'Redemption', icon: 'gift', color: 'bg-purple-50 text-purple-700', dot: 'bg-purple-500' };
+            return { label: 'Activity', icon: 'activity', color: 'bg-gray-50 text-gray-700', dot: 'bg-gray-500' };
+        }
+
+        function getLogExtraLine(log) {
+            if (log.type === 'pickup') {
+                return `Collector: ${log.collector || 'Not assigned'}`;
+            }
+
+            if (log.type === 'redemption') {
+                return `Reward: ${log.reward || '—'}`;
+            }
+
+            if (log.type === 'submission') {
+                const method = log.method || 'Recycling Proof';
+                const proofText = log.proof || 'Proof uploaded';
+                return `${method} • ${proofText}`;
+            }
+
+            return log.notes || 'Activity logged';
+        }
+
+        function getStatusClass(status) {
+            if (status === 'Completed' || status === 'Verified' || status === 'Redeemed' || status === 'Used') return 'bg-green-100 text-green-700';
+            if (status === 'Pending Verification' || status === 'Pending Assignment') return 'bg-orange-100 text-orange-700';
+            if (status === 'In Progress') return 'bg-blue-100 text-blue-700';
+            if (status === 'Rejected' || status === 'Cancelled' || status === 'Expired') return 'bg-red-100 text-red-700';
+            return 'bg-gray-100 text-gray-700';
+        }
+
+        function formatPoints(points) {
+            points = Number(points || 0);
+            if (points > 0) return `+${points.toLocaleString()}`;
+            if (points < 0) return `${points.toLocaleString()}`;
+            return '—';
+        }
+
+        function formatWeight(weight) {
+            weight = Number(weight || 0);
+            return weight > 0 ? `${weight.toFixed(2)} kg` : '—';
+        }
+
+        function formatDateOnly(dateObj) {
+            if (isNaN(dateObj.getTime())) return '—';
+            return dateObj.toLocaleDateString('en-CA');
+        }
+
+        function formatTimeOnly(dateObj) {
+            if (isNaN(dateObj.getTime())) return '—';
+            return dateObj.toLocaleTimeString('en-MY', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function getFilteredLogs() {
+            const searchQuery = (document.getElementById('globalSearch')?.value || '').toLowerCase();
+            const statusFilter = document.getElementById('statusFilter')?.value || 'all';
+            const dateFilter = document.getElementById('dateFilter')?.value || 'all';
+            const now = new Date();
+
+            return logsData.filter(log => {
+                const matchesType = currentFilter === 'all' || log.type === currentFilter;
+                const matchesStatus = statusFilter === 'all' || log.status === statusFilter;
+                const searchableText = `${log.id} ${log.title} ${log.user} ${log.category} ${log.status} ${log.location} ${log.collector || ''} ${log.reward || ''}`.toLowerCase();
+                const matchesSearch = searchableText.includes(searchQuery);
+
+                let matchesDate = true;
+                if (dateFilter === 'today') {
+                    matchesDate = log.timestamp.toDateString() === now.toDateString();
+                }
+                if (dateFilter === 'week') {
+                    const sevenDaysAgo = new Date(now);
+                    sevenDaysAgo.setDate(now.getDate() - 7);
+                    matchesDate = log.timestamp >= sevenDaysAgo && log.timestamp <= now;
+                }
+
+                return matchesType && matchesStatus && matchesSearch && matchesDate;
+            });
+        }
+
+        function updateStats(apiStats = null) {
+            const totalActivities = logsData.length;
+            const pendingSubmissions = logsData.filter(log => log.type === 'submission' && log.status === 'Pending Verification').length;
+            const totalWeight = logsData.reduce((sum, log) => sum + Number(log.weight || 0), 0);
+            const totalPoints = logsData.reduce((sum, log) => sum + Math.abs(Number(log.points || 0)), 0);
+
+            document.getElementById('totalActivities').innerText = apiStats?.total_activities ?? totalActivities;
+            document.getElementById('pendingSubmissions').innerText = apiStats?.pending_verifications ?? pendingSubmissions;
+            document.getElementById('totalWeight').innerText = `${Number(apiStats?.total_weight ?? totalWeight).toFixed(2)} kg`;
+            document.getElementById('totalPoints').innerText = Number(apiStats?.total_points ?? totalPoints).toLocaleString();
+        }
+
+        function renderLogs() {
+            const tbody = document.getElementById('activityLogsBody');
+            const filteredLogs = getFilteredLogs();
+            document.getElementById('resultSummary').innerText = `Showing ${filteredLogs.length} ${currentFilter === 'all' ? 'activities' : `${currentFilter} logs`}`;
+
+            if (filteredLogs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="px-6 py-12 text-center text-gray-400"><i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 text-gray-300"></i>No activity logs found</td></tr>`;
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = filteredLogs.map(log => {
+                const typeConfig = getTypeConfig(log.type);
+                const extraLine = getLogExtraLine(log);
+
+                return `
+                    <tr class="log-row border-b border-gray-50 hover:bg-gray-50 transition">
+                        <td class="px-6 py-5 align-top">
+                            <p class="font-mono text-xs font-bold text-gray-700">${log.id}</p>
+                            <span class="mt-2 inline-flex items-center gap-1.5 px-2 py-1 rounded-full ${typeConfig.color} text-[9px] font-black">
+                                <span class="w-1.5 h-1.5 rounded-full ${typeConfig.dot}"></span>${typeConfig.label}
+                            </span>
+                        </td>
+                        <td class="px-6 py-5 align-top">
+                            <p class="text-sm font-semibold text-gray-800">${log.title}</p>
+                            <p class="text-xs text-gray-500 mt-1">${log.user}</p>
+                            <p class="text-[10px] text-gray-400 mt-1">${extraLine}</p>
+                        </td>
+                        <td class="px-6 py-5 align-top">
+                            <span class="inline-flex px-2 py-1 rounded-full bg-gray-100 text-[10px] font-bold text-gray-700">${log.category}</span>
+                            <p class="text-[10px] text-gray-400 mt-1">${log.location}</p>
+                        </td>
+                        <td class="px-6 py-5 text-center align-top font-bold text-gray-700">${formatWeight(log.weight)}</td>
+                        <td class="px-6 py-5 text-center align-top"><span class="font-bold ${log.points < 0 ? 'text-purple-600' : log.points > 0 ? 'text-[#057A55]' : 'text-gray-400'}">${formatPoints(log.points)}</span></td>
+                        <td class="px-6 py-5 align-top"><p class="text-sm font-medium text-gray-700">${log.date}</p><p class="text-[10px] text-gray-400 mt-1">${log.time}</p></td>
+                        <td class="px-6 py-5 text-center align-top"><span class="status-pill px-2 py-1 rounded-full text-[10px] font-bold ${getStatusClass(log.status)}">${log.status}</span></td>
+                        <td class="px-6 py-5 text-right align-top pr-8"><button onclick="openDetailsModal('${log.id}')" class="px-3 py-1.5 rounded-lg bg-gray-100 text-gray-600 text-[10px] font-bold hover:bg-[#057A55] hover:text-white transition btn-clickable">View Details</button></td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function buildSubmissionReviewPanel(log) {
+            if (log.type !== 'submission' || log.status !== 'Pending Verification') {
+                return '';
+            }
+
+            if (log.entryType === 'dropoff') {
+                const categoryOptions = recyclingCategories.map(cat => {
+                    const selected = String(cat.category_id) === String(log.categoryId || '') ? 'selected' : '';
+                    return `<option value="${cat.category_id}" data-points="${Number(cat.points_per_kg || 0)}" ${selected}>${cat.category_name} (${Number(cat.points_per_kg || 0)} pts/kg)</option>`;
+                }).join('');
+
+                return `
+                    <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <div>
+                                <p class="detail-label">Admin Drop-off Verification</p>
+                                <p class="text-xs text-emerald-700 mt-1 font-semibold">Select one accepted category and record the actual weight. Points = weight × category points/kg + 10% drop-off bonus.</p>
+                            </div>
+                            <span class="px-2 py-1 rounded-full bg-orange-100 text-orange-700 text-[10px] font-black">Action Required</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label class="detail-label block mb-1">Selected Drop-off Category</label>
+                                <select id="dropoffReviewCategory" onchange="updateDropoffPointPreview()" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-semibold focus:outline-none focus:border-[#057A55]">
+                                    <option value="">Select one category</option>
+                                    ${categoryOptions}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="detail-label block mb-1">Actual Weight for Selected Category (KG)</label>
+                                <input id="dropoffReviewWeight" type="number" step="0.01" min="0.01" value="${log.weight > 0 ? log.weight.toFixed(2) : ''}" oninput="updateDropoffPointPreview()" placeholder="e.g. 3.50" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm font-semibold focus:outline-none focus:border-[#057A55]">
+                            </div>
+                        </div>
+
+                        <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div class="bg-white rounded-xl p-3 border border-emerald-100">
+                                <p class="detail-label">Base Points</p>
+                                <p id="dropoffBasePoints" class="detail-value mt-1">0</p>
+                            </div>
+                            <div class="bg-white rounded-xl p-3 border border-emerald-100">
+                                <p class="detail-label">10% Bonus</p>
+                                <p id="dropoffBonusPoints" class="detail-value mt-1">0</p>
+                            </div>
+                            <div class="bg-white rounded-xl p-3 border border-emerald-100">
+                                <p class="detail-label">Total Points</p>
+                                <p id="dropoffTotalPoints" class="detail-value text-[#057A55] mt-1">0</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="detail-label block mb-1">Admin Notes</label>
+                            <textarea id="dropoffReviewNotes" rows="2" placeholder="Optional verification notes" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-[#057A55]"></textarea>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (log.entryType === 'snapthrow') {
+                return `
+                    <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100">
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <div>
+                                <p class="detail-label">Admin Snap & Throw Verification</p>
+                                <p class="text-xs text-emerald-700 mt-1 font-semibold">Approve valid proof to give 5 points, or reject with a reason.</p>
+                            </div>
+                            <span class="px-2 py-1 rounded-full bg-orange-100 text-orange-700 text-[10px] font-black">Action Required</span>
+                        </div>
+
+                        <div class="bg-white rounded-xl p-3 border border-emerald-100 mb-3">
+                            <p class="detail-label">Approval Points</p>
+                            <p class="text-2xl font-black text-[#057A55] mt-1">+5 pts</p>
+                        </div>
+
+                        <div>
+                            <label class="detail-label block mb-1">Reject Reason</label>
+                            <textarea id="snapRejectReason" rows="3" placeholder="Required only if rejecting this submission" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-red-400"></textarea>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return '';
+        }
+
+        function buildSubmissionActionButtons(log) {
+            if (log.type !== 'submission' || log.status !== 'Pending Verification') {
+                return '';
+            }
+
+            if (log.entryType === 'dropoff') {
+                return `
+                    <button onclick="verifyDropoffSubmission('${log.id}')" class="px-4 py-2 rounded-lg bg-[#057A55] text-white text-xs font-bold hover:bg-[#046C4E] transition btn-clickable">Verify Drop-off</button>
+                    <button onclick="rejectSubmission('${log.id}', 'dropoff')" class="px-4 py-2 rounded-lg bg-red-500 text-white text-xs font-bold hover:bg-red-600 transition btn-clickable">Reject</button>
+                `;
+            }
+
+            if (log.entryType === 'snapthrow') {
+                return `
+                    <button onclick="approveSnapthrowSubmission('${log.id}')" class="px-4 py-2 rounded-lg bg-[#057A55] text-white text-xs font-bold hover:bg-[#046C4E] transition btn-clickable">Approve +5 Points</button>
+                    <button onclick="rejectSubmission('${log.id}', 'snapthrow')" class="px-4 py-2 rounded-lg bg-red-500 text-white text-xs font-bold hover:bg-red-600 transition btn-clickable">Reject</button>
+                `;
+            }
+
+            return '';
+        }
+
+        function openDetailsModal(logId) {
+            const log = logsData.find(item => item.id === logId);
+            if (!log) return;
+
+            selectedLogId = logId;
+            const typeConfig = getTypeConfig(log.type);
+
+            document.getElementById('modalTitle').innerText = log.title;
+            document.getElementById('modalSubtitle').innerText = `${log.id} · ${typeConfig.label} · ${log.status}`;
+
+            const breakdownHtml = log.breakdown ? `
+                <div class="bg-gray-50 rounded-xl p-4">
+                    <p class="detail-label mb-3">Category Breakdown</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${Object.entries(log.breakdown).map(([category, kg]) => `<div class="bg-white border border-gray-100 rounded-lg p-2 flex justify-between"><span class="text-xs font-bold text-gray-700">${category}</span><span class="text-xs font-black text-[#057A55]">${Number(kg || 0).toFixed(2)} kg</span></div>`).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            const submissionHtml = log.type === 'submission' ? `
+                <div class="bg-blue-50 rounded-xl p-4 border border-blue-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <p class="detail-label">Submission Proof</p>
+                            <p class="text-sm font-bold text-blue-800 mt-1">${log.method || 'Recycling Proof'} ${log.itemType ? `• ${log.itemType}` : ''}</p>
+                        </div>
+                        <span class="status-pill px-2 py-1 rounded-full text-[10px] font-bold ${getStatusClass(log.status)}">${log.status}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${[log.image1, log.image2].filter(Boolean).map((photo, index) => `
+                            <a href="${photo}" target="_blank" class="block bg-white rounded-xl p-2 border border-blue-100 hover:border-[#057A55] transition">
+                                <img src="${photo}" class="w-full h-40 rounded-lg object-cover border border-gray-100">
+                                <p class="text-[10px] font-bold text-gray-500 mt-2 text-center">View Proof Photo ${index + 1}</p>
+                            </a>
+                        `).join('') || `<div class="bg-white rounded-xl p-4 text-xs text-gray-400">No proof photo available.</div>`}
+                    </div>
+                </div>
+            ` : '';
+
+            const proofHtml = log.type !== 'submission' && (log.image1 || log.image2) ? `
+                <div class="bg-blue-50 rounded-xl p-3">
+                    <p class="detail-label">Proof Photos</p>
+                    <div class="flex flex-wrap gap-2 mt-2">
+                        ${[log.image1, log.image2].filter(Boolean).map(photo => `<a href="${photo}" target="_blank"><img src="${photo}" class="w-20 h-20 rounded-lg object-cover border border-blue-100"></a>`).join('')}
+                    </div>
+                </div>
+            ` : (log.type !== 'submission' && log.proof ? `<div class="bg-blue-50 rounded-xl p-3"><p class="detail-label">Proof File</p><p class="detail-value text-sm mt-1">${log.proof}</p></div>` : '');
+
+            const reviewPanel = buildSubmissionReviewPanel(log);
+
+            document.getElementById('modalContent').innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="bg-gray-50 rounded-xl p-3"><p class="detail-label">User</p><p class="detail-value text-sm mt-1">${log.user}</p></div>
+                    <div class="bg-gray-50 rounded-xl p-3"><p class="detail-label">Activity Type</p><p class="detail-value text-sm mt-1">${typeConfig.label}</p></div>
+                    <div class="bg-gray-50 rounded-xl p-3"><p class="detail-label">Status</p><p class="detail-value text-sm mt-1">${log.status}</p></div>
+                    <div class="bg-gray-50 rounded-xl p-3"><p class="detail-label">Category</p><p class="detail-value text-sm mt-1">${log.category}</p></div>
+                    <div class="bg-gray-50 rounded-xl p-3"><p class="detail-label">Weight</p><p class="detail-value text-sm mt-1">${formatWeight(log.weight)}</p></div>
+                    <div class="bg-gray-50 rounded-xl p-3"><p class="detail-label">Points</p><p class="detail-value text-sm mt-1">${formatPoints(log.points)}</p></div>
+                    <div class="bg-gray-50 rounded-xl p-3"><p class="detail-label">Date</p><p class="detail-value text-sm mt-1">${log.date}</p></div>
+                    <div class="bg-gray-50 rounded-xl p-3"><p class="detail-label">Time</p><p class="detail-value text-sm mt-1">${log.time}</p></div>
+                    <div class="bg-gray-50 rounded-xl p-3"><p class="detail-label">Location</p><p class="detail-value text-sm mt-1">${log.location}</p></div>
+                </div>
+                ${log.userEmail || log.userPhone ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3"><div class="bg-gray-50 rounded-xl p-3"><p class="detail-label">Email</p><p class="detail-value text-sm mt-1">${log.userEmail || '—'}</p></div><div class="bg-gray-50 rounded-xl p-3"><p class="detail-label">Phone</p><p class="detail-value text-sm mt-1">${log.userPhone || '—'}</p></div></div>` : ''}
+                ${log.type === 'submission' ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3"><div class="bg-blue-50 rounded-xl p-3"><p class="detail-label">Submission Method</p><p class="detail-value text-sm mt-1">${log.method || '—'}</p></div><div class="bg-blue-50 rounded-xl p-3"><p class="detail-label">Item Type</p><p class="detail-value text-sm mt-1">${log.itemType || log.category || '—'}</p></div></div>` : ''}
+                ${log.collector ? `<div class="bg-green-50 rounded-xl p-3"><p class="detail-label">Collector</p><p class="detail-value text-sm mt-1">${log.collector}</p></div>` : ''}
+                ${log.reward ? `<div class="bg-purple-50 rounded-xl p-3"><p class="detail-label">Reward</p><p class="detail-value text-sm mt-1">${log.reward}</p></div>` : ''}
+                ${submissionHtml}
+                ${reviewPanel}
+                ${proofHtml}
+                ${breakdownHtml}
+                <div class="bg-gray-50 rounded-xl p-3"><p class="detail-label">Admin Notes</p><p class="text-xs text-gray-600 mt-2">${log.notes}</p></div>
+            `;
+
+            let actions = `${buildSubmissionActionButtons(log)}<button onclick="closeDetailsModal()" class="px-4 py-2 rounded-lg bg-gray-100 text-gray-700 text-xs font-bold hover:bg-gray-200 transition btn-clickable">Close</button>`;
+            document.getElementById('modalActions').innerHTML = actions;
+            document.getElementById('detailsModal').classList.add('active');
+
+            if (log.type === 'submission' && log.entryType === 'dropoff' && log.status === 'Pending Verification') {
+                updateDropoffPointPreview();
+            }
+
+            lucide.createIcons();
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('detailsModal').classList.remove('active');
+            selectedLogId = null;
+        }
+
+        function updateDropoffPointPreview() {
+            const categorySelect = document.getElementById('dropoffReviewCategory');
+            const weightInput = document.getElementById('dropoffReviewWeight');
+            const baseEl = document.getElementById('dropoffBasePoints');
+            const bonusEl = document.getElementById('dropoffBonusPoints');
+            const totalEl = document.getElementById('dropoffTotalPoints');
+
+            if (!categorySelect || !weightInput || !baseEl || !bonusEl || !totalEl) return;
+
+            const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+            const pointsPerKg = Number(selectedOption?.dataset?.points || 0);
+            const weight = Number(weightInput.value || 0);
+            const basePoints = Math.round(weight * pointsPerKg);
+            const bonusPoints = Math.round(basePoints * 0.10);
+            const totalPoints = basePoints + bonusPoints;
+
+            baseEl.textContent = basePoints.toLocaleString();
+            bonusEl.textContent = bonusPoints.toLocaleString();
+            totalEl.textContent = totalPoints.toLocaleString();
+        }
+
+        // ============================================
+        // UPDATED: VERIFY DROPOFF SUBMISSION
+        // Uses existing PUT endpoint to update status
+        // ============================================
+        async function verifyDropoffSubmission(logId) {
+            const log = logsData.find(item => item.id === logId);
+            if (!log || !log.rawId) return;
+
+            const categoryId = Number(document.getElementById('dropoffReviewCategory')?.value || 0);
+            const actualWeightKg = Number(document.getElementById('dropoffReviewWeight')?.value || 0);
+            const notes = document.getElementById('dropoffReviewNotes')?.value || 'Drop-off verified by admin.';
+
+            if (!categoryId) {
+                showToast('Please choose one drop-off category.', 'error');
+                return;
+            }
+
+            if (!actualWeightKg || actualWeightKg <= 0) {
+                showToast('Please enter a valid weight for the selected category.', 'error');
+                return;
+            }
+
+            if (!confirm('Verify this drop-off submission using the selected category and weight?')) return;
+
+            try {
+                // Use the existing verify endpoint
+                const response = await fetch(`/api/recycling/entry/${log.rawId}/verify`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${getToken()}`
+                    },
+                    body: JSON.stringify({
+                        actual_weight_kg: actualWeightKg,
+                        points_awarded: Math.round(actualWeightKg * (recyclingCategories.find(c => c.category_id === categoryId)?.points_per_kg || 0) * 1.1),
+                        admin_notes: notes
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Cannot verify drop-off submission.');
+                }
+
+                showToast(`Drop-off verified. ${result.points_awarded || 0} points awarded.`, 'success');
+                closeDetailsModal();
+                await loadActivityLogs();
+            } catch (error) {
+                console.error('Verify drop-off error:', error);
+                showToast(error.message || 'Cannot verify drop-off submission.', 'error');
+            }
+        }
+
+        // ============================================
+        // UPDATED: APPROVE SNAPTHROW SUBMISSION
+        // Uses existing PUT endpoint to update status
+        // ============================================
+        async function approveSnapthrowSubmission(logId) {
+            const log = logsData.find(item => item.id === logId);
+            if (!log || !log.rawId) return;
+
+            if (!confirm('Approve this Snap & Throw proof and award 5 points?')) return;
+
+            try {
+                // Use the existing verify endpoint with 5 points for snapthrow
+                const response = await fetch(`/api/recycling/entry/${log.rawId}/verify`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${getToken()}`
+                    },
+                    body: JSON.stringify({
+                        points_awarded: 5,
+                        admin_notes: 'Snap & Throw proof approved by admin.'
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Cannot approve Snap & Throw submission.');
+                }
+
+                showToast('Snap & Throw approved. 5 points awarded.', 'success');
+                closeDetailsModal();
+                await loadActivityLogs();
+            } catch (error) {
+                console.error('Approve Snap & Throw error:', error);
+                showToast(error.message || 'Cannot approve Snap & Throw submission.', 'error');
+            }
+        }
+
+        // ============================================
+        // UPDATED: REJECT SUBMISSION
+        // Uses existing PUT endpoint to update status
+        // ============================================
+        async function rejectSubmission(logId, entryType) {
+            const log = logsData.find(item => item.id === logId);
+            if (!log || !log.rawId) return;
+
+            let reason = '';
+
+            if (entryType === 'snapthrow') {
+                reason = document.getElementById('snapRejectReason')?.value?.trim() || '';
+                if (!reason) {
+                    showToast('Rejection reason is required.', 'error');
+                    return;
+                }
+            } else {
+                reason = prompt('Enter rejection reason:') || '';
+                if (!reason.trim()) {
+                    showToast('Rejection reason is required.', 'error');
+                    return;
+                }
+            }
+
+            if (!confirm('Reject this submission?')) return;
+
+            try {
+                // Use the existing reject endpoint
+                const response = await fetch(`/api/recycling/entry/${log.rawId}/reject`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${getToken()}`
+                    },
+                    body: JSON.stringify({
+                        rejection_reason: reason
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || 'Cannot reject submission.');
+                }
+
+                showToast('Submission rejected.', 'success');
+                closeDetailsModal();
+                await loadActivityLogs();
+            } catch (error) {
+                console.error('Reject submission error:', error);
+                showToast(error.message || 'Cannot reject submission.', 'error');
+            }
+        }
+
+        function setFilter(filterValue) {
+            currentFilter = filterValue;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-[#057A55]', 'text-white', 'active-tab');
+                btn.classList.add('tab-inactive', 'bg-white', 'text-gray-600', 'border', 'border-gray-200');
+                if (btn.dataset.filter === filterValue) {
+                    btn.classList.add('bg-[#057A55]', 'text-white', 'active-tab');
+                    btn.classList.remove('tab-inactive', 'bg-white', 'text-gray-600', 'border-gray-200');
+                }
+            });
+            renderLogs();
+        }
+
+        function showToast(message, type = 'success') {
+            const toastDiv = document.createElement('div');
+            toastDiv.className = `fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm toast-notify ${type === 'success' ? 'bg-[#057A55]' : type === 'info' ? 'bg-blue-600' : 'bg-red-500'}`;
+            toastDiv.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'info'}" class="w-5 h-5"></i> ${message}`;
+            document.body.appendChild(toastDiv);
+            lucide.createIcons();
+            setTimeout(() => { toastDiv.remove(); }, 2800);
+        }
+
+        function showComingSoon() {
+            showToast('Coming soon!', 'info');
+            return false;
+        }
+
+        window.handleLogout = () => {
+            if (confirm('Are you sure you want to logout?')) {
+                showToast('Logging out...', 'info');
+                setTimeout(() => {
+                    if (typeof logout === 'function') {
+                        logout();
+                    } else {
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('loggedInUser');
+                        localStorage.removeItem('userRole');
+                        window.location.href = 'login.html';
+                    }
+                }, 500);
+            }
+        };
+
+        window.closeDetailsModal = closeDetailsModal;
+        window.openDetailsModal = openDetailsModal;
+        window.setFilter = setFilter;
+        window.loadActivityLogs = loadActivityLogs;
+        window.updateDropoffPointPreview = updateDropoffPointPreview;
+        window.verifyDropoffSubmission = verifyDropoffSubmission;
+        window.approveSnapthrowSubmission = approveSnapthrowSubmission;
+        window.rejectSubmission = rejectSubmission;
+    </script>
+</body>
+
+</html>

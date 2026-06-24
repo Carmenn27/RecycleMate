@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="auth.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecycleMate | Activity History</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+        }
+
+        .active-filter {
+            background-color: #057A55;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .history-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .history-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-btn {
+            transition: all 0.2s ease;
+        }
+
+        .category-btn.active {
+            background: #057A55;
+            color: white;
+            border-color: #057A55;
+        }
+        
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-[#A7F3D0] via-[#F8FAFC] to-[#A7F3D0] min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside
+        class="w-64 bg-white/95 backdrop-blur-sm border-r border-gray-100 flex flex-col p-6 hidden md:flex fixed h-full shadow-sm z-10">
+        <div class="flex items-center gap-2 mb-10 px-2">
+            <div class="w-8 h-8 bg-[#057A55] rounded-lg flex items-center justify-center shadow-md">
+                <i data-lucide="leaf" class="text-white w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-gray-800 leading-none">RecycleMate</h1>
+                <span class="text-[10px] text-gray-400 font-medium uppercase tracking-wider">Green Member</span>
+            </div>
+        </div>
+
+        <nav class="space-y-1 flex-1">
+            <a href="dashboard.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i> Dashboard
+            </a>
+            <a href="schedule.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="calendar-range" class="w-5 h-5"></i> Pickup Scheduler
+            </a>
+            <a href="recyclecategory.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="trash-2" class="w-5 h-5"></i> Waste Categories
+            </a>
+            <a href="reward.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="award" class="w-5 h-5"></i> Rewards
+            </a>
+            <a href="history.html"
+                class="flex items-center gap-3 px-4 py-3 bg-[#EBF5F1] text-[#057A55] rounded-xl font-semibold transition">
+                <i data-lucide="history" class="w-5 h-5"></i> History
+            </a>
+            <a href="setting.html"
+                class="flex items-center gap-3 px-4 py-3 text-gray-500 hover:bg-gray-50 rounded-xl transition">
+                <i data-lucide="settings" class="w-5 h-5"></i> Settings
+            </a>
+        </nav>
+
+        <div class="px-2 mb-6 pb-4 border-b border-gray-100">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#057A55] rounded-full flex items-center justify-center text-white font-bold">
+                    <span id="sidebarUserInitial">U</span>
+                </div>
+                <div>
+                    <p id="sidebarUserName" class="font-bold text-gray-800 text-sm">Loading...</p>
+                    <p class="text-[9px] text-green-600">⭐ <span id="sidebarUserPoints">0</span> pts</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-auto space-y-4">
+            <a href="recyclingentry.html"
+                class="w-full bg-[#057A55] text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-green-100 hover:bg-[#046c4e] transition">
+                <i data-lucide="camera" class="w-5 h-5"></i> Capture Proof
+            </a>
+            <button onclick="logout()"
+                class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-red-500 transition w-full">
+                <i data-lucide="log-out" class="w-5 h-5"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 md:ml-64 p-4 md:p-10 overflow-y-auto">
+        <!-- Page Title Section -->
+        <div class="mb-8">
+            <p class="text-[#057A55] font-bold text-xs uppercase tracking-widest mb-1">Your Activity</p>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Activity <span
+                    class="text-[#057A55]">History</span></h2>
+            <p class="text-gray-500 text-sm mt-2">Track your recycling contributions, pickups, and reward redemptions.
+            </p>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator" class="text-center py-8 hidden">
+            <div class="inline-flex items-center gap-3 bg-white rounded-full px-6 py-3 shadow-sm">
+                <div class="w-5 h-5 border-2 border-[#057A55] border-t-transparent rounded-full loading-spinner"></div>
+                <span class="text-sm text-gray-500">Loading your activities...</span>
+            </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="flex gap-3 mb-8 overflow-x-auto pb-2 no-scrollbar">
+            <button
+                class="category-btn active bg-[#057A55] text-white px-5 py-2 rounded-full font-bold text-sm transition"
+                data-filter="all">All Activities</button>
+            <button
+                class="category-btn bg-white border border-gray-200 text-gray-600 px-5 py-2 rounded-full font-bold text-sm hover:bg-gray-50 transition"
+                data-filter="recycling">♻️ Recycling</button>
+            <button
+                class="category-btn bg-white border border-gray-200 text-gray-600 px-5 py-2 rounded-full font-bold text-sm hover:bg-gray-50 transition"
+                data-filter="pickups">🚚 Pickups</button>
+            <button
+                class="category-btn bg-white border border-gray-200 text-gray-600 px-5 py-2 rounded-full font-bold text-sm hover:bg-gray-50 transition"
+                data-filter="rewards">🎁 Rewards</button>
+        </div>
+
+        <!-- Activity List -->
+        <div id="activityList" class="space-y-4 mb-10">
+            <!-- Activities will be dynamically loaded -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-16 bg-white/50 rounded-3xl mt-4">
+            <i data-lucide="inbox" class="w-16 h-16 text-gray-300 mx-auto mb-4"></i>
+            <h3 class="text-lg font-semibold text-gray-600">No activities found</h3>
+            <p class="text-sm text-gray-400 mt-1">Start recycling or redeem rewards to see your history here!</p>
+        </div>
+
+        <!-- Load More Button -->
+        <button id="loadMoreBtn"
+            class="w-full py-4 border-2 border-dashed border-gray-200 rounded-2xl text-gray-400 font-bold text-sm flex items-center justify-center gap-2 hover:bg-gray-50 transition hidden">
+            Load More Activities <i data-lucide="chevron-down" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Summary Footer -->
+        <div class="mt-8 pt-6 border-t border-gray-100 text-center text-[10px] text-gray-400">
+            <p id="activitySummary">Loading activities...</p>
+        </div>
+    </main>
+
+    <script>
+        // Global variables
+        let allActivities = [];
+        let currentFilter = "all";
+        let visibleCount = 10;
+        let isLoading = false;
+
+        // ============================================
+        // AUTHENTICATION CHECK
+        // ============================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!requireAuth()) return;
+            if (typeof setupSessionMonitor === 'function') {
+                setupSessionMonitor();
+            }
+            if (!requireRole(['user'])) return;
+
+            await displayUserInfo();
+            lucide.createIcons();
+            
+            // Load activities from database
+            await loadAllActivities();
+        });
+
+        // ============================================
+        // FETCH DATA FROM DATABASE
+        // ============================================
+
+        async function loadAllActivities() {
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            loadingIndicator.classList.remove('hidden');
+            
+            try {
+                const user = getLoggedInUser();
+                const token = localStorage.getItem('token');
+                
+                if (!user || !user.id) {
+                    console.error("No user found");
+                    return;
+                }
+
+                // Fetch all three types of data in parallel
+                const [recyclingRes, pickupsRes, rewardsRes] = await Promise.all([
+                    fetch(`/api/recycling/entries/${user.id}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }),
+                    fetch(`/api/pickup-requests/${user.id}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }),
+                    // For rewards, we need to get redemption history from localStorage or create an endpoint
+                    // For now, we'll use localStorage for rewards history
+                    Promise.resolve({ json: () => ({ success: true, redemptions: getRedemptionHistory() }) })
+                ]);
+
+                const recyclingData = await recyclingRes.json();
+                const pickupsData = await pickupsRes.json();
+                const rewardsData = await rewardsRes.json();
+
+                // Process recycling entries
+                const recyclingActivities = (recyclingData.entries || []).map(entry => ({
+                    type: "recycling",
+                    id: entry.recycling_entry_id,
+                    title: getRecyclingTitle(entry),
+                    date: formatDate(entry.created_at),
+                    status: entry.status || "pending",
+                    statusColor: getStatusColor(entry.status),
+                    points: entry.status === 'verified' ? `+${entry.points_earned || 0}` : entry.status === 'rejected' ? '0' : 'Pending',
+                    weight: entry.actual_weight_kg ? `${entry.actual_weight_kg} kg` : (entry.item_type || '—'),
+                    icon: getRecyclingIcon(entry.entry_type, entry.item_type),
+                    iconBg: getIconBg(entry.status),
+                    iconColor: getIconColor(entry.status),
+                    extra: getRecyclingExtra(entry),
+                    createdAt: new Date(entry.created_at)
+                }));
+
+                // Process pickup requests
+                const pickupActivities = (pickupsData.requests || []).map(pickup => ({
+                    type: "pickups",
+                    id: pickup.pickup_request_id,
+                    title: `Pickup Request - ${formatDate(pickup.pickup_date)}`,
+                    date: formatDate(pickup.created_at),
+                    status: pickup.status || "pending",
+                    statusColor: getPickupStatusColor(pickup.status),
+                    points: pickup.status === 'completed' ? `+${pickup.points_earned || 0}` : pickup.status === 'cancelled' ? '0' : 'Pending',
+                    weight: `${pickup.estimated_weight || 0} kg`,
+                    icon: "truck",
+                    iconBg: getPickupIconBg(pickup.status),
+                    iconColor: getPickupIconColor(pickup.status),
+                    extra: getPickupExtra(pickup),
+                    createdAt: new Date(pickup.created_at)
+                }));
+
+                // Process reward redemptions
+                const rewardActivities = (rewardsData.redemptions || []).map(reward => ({
+                    type: "rewards",
+                    id: reward.id,
+                    title: reward.rewardName,
+                    date: reward.date,
+                    status: "Redeemed",
+                    statusColor: "purple",
+                    points: `-${reward.points}`,
+                    weight: reward.category || 'Reward',
+                    icon: getRewardIcon(reward.category),
+                    iconBg: "bg-purple-100",
+                    iconColor: "text-purple-600",
+                    extra: `🎁 ${reward.category || 'Reward'} • Code: ${reward.promoCode}`,
+                    createdAt: new Date(reward.date)
+                }));
+
+                // Combine all activities and sort by date (newest first)
+                allActivities = [...recyclingActivities, ...pickupActivities, ...rewardActivities];
+                allActivities.sort((a, b) => b.createdAt - a.createdAt);
+
+                console.log(`Loaded ${allActivities.length} activities`);
+
+                // Reset visibility
+                visibleCount = 10;
+                renderActivities();
+
+            } catch (error) {
+                console.error("Error loading activities:", error);
+                showToast("Failed to load activities", "error");
+            } finally {
+                loadingIndicator.classList.add('hidden');
+            }
+        }
+
+        // ============================================
+        // HELPER FUNCTIONS FOR DATA PROCESSING
+        // ============================================
+
+        function getRedemptionHistory() {
+            const history = localStorage.getItem("redemptionHistory");
+            return history ? JSON.parse(history) : [];
+        }
+
+        function getRecyclingTitle(entry) {
+            if (entry.entry_type === 'snapthrow') {
+                return `Snap & Throw: ${entry.item_type || 'Recycling'}`;
+            }
+            return `Drop Off: ${entry.item_type || 'Items'}`;
+        }
+
+        function getRecyclingIcon(entryType, itemType) {
+            if (entryType === 'snapthrow') return 'camera';
+            return 'building-2';
+        }
+
+        function getRecyclingExtra(entry) {
+            if (entry.status === 'pending') return '⏳ Awaiting verification';
+            if (entry.status === 'verified') return `✅ Verified by Admin • ${entry.dropoff_location || 'Online'}`;
+            if (entry.status === 'rejected') return `❌ Rejected • ${entry.notes || 'Please resubmit'}`;
+            return `📍 ${entry.dropoff_location || 'Online submission'}`;
+        }
+
+        function getPickupExtra(pickup) {
+            if (pickup.status === 'completed') {
+                return `✅ Completed • ${pickup.pickup_address}`;
+            }
+            if (pickup.status === 'cancelled') {
+                return `❌ Cancelled • ${pickup.cancellation_reason || 'No reason provided'}`;
+            }
+            if (pickup.status === 'in progress') {
+                return `🔄 In Progress • Scheduled for ${formatDate(pickup.pickup_date)}`;
+            }
+            return `📅 Scheduled for ${formatDate(pickup.pickup_date)} • ${pickup.time_slot || 'Flexible'}`;
+        }
+
+        function getRewardIcon(category) {
+            const icons = {
+                'Digital Voucher': 'smartphone',
+                'Lifestyle': 'sparkles',
+                'Eco Product': 'leaf',
+                'Food & Beverage': 'utensils',
+                'Others': 'package'
+            };
+            return icons[category] || 'gift';
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'verified': 'green',
+                'completed': 'green',
+                'pending': 'yellow',
+                'rejected': 'red',
+                'cancelled': 'red',
+                'in progress': 'blue',
+                'in-progress': 'blue'
+            };
+            return colors[status?.toLowerCase()] || 'gray';
+        }
+
+        function getPickupStatusColor(status) {
+            const colors = {
+                'completed': 'green',
+                'pending': 'yellow',
+                'cancelled': 'red',
+                'in progress': 'blue',
+                'in-progress': 'blue'
+            };
+            return colors[status?.toLowerCase()] || 'gray';
+        }
+
+        function getIconBg(status) {
+            const colors = {
+                'verified': 'bg-green-100',
+                'completed': 'bg-green-100',
+                'pending': 'bg-yellow-100',
+                'rejected': 'bg-red-100',
+                'cancelled': 'bg-red-100',
+                'in progress': 'bg-blue-100',
+                'in-progress': 'bg-blue-100'
+            };
+            return colors[status?.toLowerCase()] || 'bg-gray-100';
+        }
+
+        function getIconColor(status) {
+            const colors = {
+                'verified': 'text-green-600',
+                'completed': 'text-green-600',
+                'pending': 'text-yellow-600',
+                'rejected': 'text-red-600',
+                'cancelled': 'text-red-600',
+                'in progress': 'text-blue-600',
+                'in-progress': 'text-blue-600'
+            };
+            return colors[status?.toLowerCase()] || 'text-gray-500';
+        }
+
+        function getPickupIconBg(status) {
+            const colors = {
+                'completed': 'bg-green-100',
+                'pending': 'bg-yellow-100',
+                'cancelled': 'bg-red-100',
+                'in progress': 'bg-blue-100',
+                'in-progress': 'bg-blue-100'
+            };
+            return colors[status?.toLowerCase()] || 'bg-gray-100';
+        }
+
+        function getPickupIconColor(status) {
+            const colors = {
+                'completed': 'text-green-600',
+                'pending': 'text-yellow-600',
+                'cancelled': 'text-red-600',
+                'in progress': 'text-blue-600',
+                'in-progress': 'text-blue-600'
+            };
+            return colors[status?.toLowerCase()] || 'text-gray-500';
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '—';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-MY', { 
+                day: '2-digit', 
+                month: 'short', 
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function getStatusBadgeClass(statusColor) {
+            const colors = {
+                green: "bg-green-100 text-green-700",
+                yellow: "bg-yellow-100 text-yellow-700",
+                red: "bg-red-100 text-red-600",
+                purple: "bg-purple-100 text-purple-700",
+                blue: "bg-blue-100 text-blue-600",
+                gray: "bg-gray-100 text-gray-600"
+            };
+            return colors[statusColor] || "bg-gray-100 text-gray-500";
+        }
+
+        function getPointsClass(points) {
+            if (typeof points !== 'string') return "text-gray-400";
+            if (points.startsWith("+")) return "text-[#057A55]";
+            if (points.startsWith("-")) return "text-red-500";
+            if (points === "Pending") return "text-yellow-500";
+            return "text-gray-400";
+        }
+
+        function getStatusDisplay(status) {
+            if (!status) return 'Unknown';
+            if (status === 'in progress') return 'In Progress';
+            if (status === 'in-progress') return 'In Progress';
+            return status.charAt(0).toUpperCase() + status.slice(1);
+        }
+
+        // ============================================
+        // RENDER FUNCTIONS
+        // ============================================
+
+        function renderActivities() {
+            const filtered = currentFilter === "all"
+                ? allActivities
+                : allActivities.filter(a => a.type === currentFilter);
+
+            const visibleActivities = filtered.slice(0, visibleCount);
+            const container = document.getElementById('activityList');
+            const emptyState = document.getElementById('emptyState');
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+
+            if (visibleActivities.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                loadMoreBtn.classList.add('hidden');
+                document.getElementById('activitySummary').innerHTML = `No activities found`;
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            container.innerHTML = visibleActivities.map(activity => `
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between history-card">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 ${activity.iconBg} ${activity.iconColor} rounded-2xl flex items-center justify-center">
+                            <i data-lucide="${activity.icon}" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-gray-800">${escapeHtml(activity.title)}</h4>
+                            <div class="flex flex-wrap items-center gap-2 mt-1">
+                                <p class="text-[11px] text-gray-400 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> ${activity.date}</p>
+                                <span class="text-[9px] font-bold ${getStatusBadgeClass(activity.statusColor)} px-2 py-0.5 rounded-full">${getStatusDisplay(activity.status)}</span>
+                                <span class="text-[9px] text-gray-400">${activity.extra}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-black ${getPointsClass(activity.points)}">${activity.points} PTS</p>
+                        <p class="text-[9px] text-gray-400">${activity.weight}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            // Update summary
+            const totalFiltered = filtered.length;
+            document.getElementById('activitySummary').innerHTML = `Showing ${Math.min(visibleCount, totalFiltered)} of ${totalFiltered} activities`;
+
+            // Show/hide load more button
+            if (visibleCount >= totalFiltered) {
+                loadMoreBtn.classList.add('hidden');
+            } else {
+                loadMoreBtn.classList.remove('hidden');
+            }
+
+            lucide.createIcons();
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            visibleCount = 10;
+            
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-[#057A55]', 'text-white');
+                btn.classList.add('bg-white', 'border', 'border-gray-200', 'text-gray-600');
+                if (btn.dataset.filter === filter) {
+                    btn.classList.add('active', 'bg-[#057A55]', 'text-white');
+                    btn.classList.remove('bg-white', 'border-gray-200', 'text-gray-600');
+                }
+            });
+            renderActivities();
+        }
+
+        function showToast(message, type) {
+            const toastDiv = document.createElement('div');
+            toastDiv.className = `fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3 rounded-xl shadow-xl text-white font-semibold text-sm ${type === 'success' ? 'bg-[#057A55]' : 'bg-red-500'}`;
+            toastDiv.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" class="w-5 h-5"></i> ${message}`;
+            document.body.appendChild(toastDiv);
+            lucide.createIcons();
+            setTimeout(() => toastDiv.remove(), 3000);
+        }
+
+        function logout() {
+            if (confirm("Are you sure you want to logout?")) {
+                localStorage.removeItem("token");
+                localStorage.removeItem("loggedInUser");
+                localStorage.removeItem("userRole");
+                window.location.href = "login.html";
+            }
+        }
+
+        // Event listeners
+        document.getElementById('loadMoreBtn').addEventListener('click', () => {
+            visibleCount += 10;
+            renderActivities();
+        });
+
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+        });
+    </script>
+</body>
+
+</html>
